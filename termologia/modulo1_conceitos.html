@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1 - Termologia | InteraLab</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+    <div class="container">
+        <section id="modulo1" class="active">
+            <h1 class="main-title">1. Temperatura e Equilíbrio Térmico</h1>
+              
+            <p>Para a Física, a <strong>temperatura</strong> é uma grandeza física que está relacionada ao grau de agitação das partículas (átomos ou moléculas) de um sistema em equilíbrio térmico. Em termos microscópicos, ela está associada à energia cinética média dessas partículas.</p>
+            <p>Isso significa que, num recipiente contendo água a uma temperatura mais elevada, as moléculas apresentam maior energia cinética média e movimentam-se de forma mais intensa. Numa amostra com menor temperatura, as moléculas apresentam menor grau de agitação. </p>
+            
+            <div class="story-box">
+                <strong>O Café com Leite:</strong> Imagine que tem uma xícara de café a 70 °C e adiciona leite a 5 °C. Ao interagir, ocorre uma troca de energia em trânsito (calor) do mais quente para o mais frio, até que a mistura atinja uma temperatura intermediária. Nesse momento, dizemos que os dois sistemas atingiram o <strong>equilíbrio térmico</strong>.
+           
+
+ </div>
+
+<!-- simulador Fluxo de calor -------------------Início------------------------------ -->
+            
+<div class="sim-container" id="fluxo-calor-root">
+                <h3 style="color: var(--accent);">Simulador 1: Fluxo de Calor e Equilíbrio</h3>
+                <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 15px;">Ajuste as temperaturas e clique em "Iniciar" para observar a energia a fluir até ao equilíbrio térmico.</p>
+                
+                <div class="sim-viewport">
+                    <div class="sim-box">
+                        <div class="sim-label" style="color: #ef4444;">Sistema A</div>
+                        <canvas id="canvasA" width="250" height="200"></canvas>
+                    </div>
+                    <div class="wave-container">
+                        <div id="flow-text-top" class="flow-text"></div>
+                        <svg id="wave-arrows" viewBox="0 0 100 50" preserveAspectRatio="none">
+                            <polygon class="heat-arrow" points="" />
+                            <polygon class="heat-arrow" points="" />
+                            <polygon class="heat-arrow" points="" />
+                            <polygon class="heat-arrow" points="" />
+                            <polygon class="heat-arrow" points="" />
+                            <polygon class="heat-arrow" points="" />
+                        </svg>
+                        <div id="flow-text-bottom" class="flow-text"></div>
+                    </div>
+                    <div class="sim-box">
+                        <div class="sim-label" style="color: #3b82f6;">Sistema B</div>
+                        <canvas id="canvasB" width="250" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Temperatura A: <strong id="val-a">70</strong> °C</label>
+                        <input type="range" id="range-a" min="0" max="100" value="70" oninput="updateSlidersManually()">
+                    </div>
+                    <div class="control-group">
+                        <label>Temperatura B: <strong id="val-b">10</strong> °C</label>
+                        <input type="range" id="range-b" min="0" max="100" value="10" oninput="updateSlidersManually()">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button onclick="startSim()">▶ Iniciar</button>
+                    <button class="stop" onclick="pauseSim()">⏸ Parar</button>
+                    <button class="reset" onclick="resetSim()">↻ Reiniciar</button>
+                </div>
+            </div>
+
+<!-- simulador Fluxo de calor -------------------FIM------------------------------ -->
+<!-- Questionário 1  -------------------início------------------------------ -->
+<!-- (oculto temporariamente para publicação)
+            <div class="quiz-container">
+                <h3>Questionário 1 (Equilíbrio Térmico)</h3>
+                <div class="question">
+                    <p><strong>Questão 1:</strong> Aumente a temperatura do sistema A para 90 °C e do sistema B para 20 °C. O que há de diferente no movimento das moléculas dos dois sistemas? Como isso pode ser associado ao conceito de temperatura?</p>
+                    <textarea id="q1_m1_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 2:</strong> Com a temperatura do sistema A em 90 °C e a do B em 20 °C, clique em "Iniciar". Observe o que acontece com a agitação das moléculas em cada um dos sistemas. O que aconteceu com a agitação no sistema A e no sistema B ao longo do tempo?</p>
+                    <textarea id="q2_m1_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 3:</strong> Quando existe fluxo de energia (calor) e quando ele deixa de existir?</p>
+                    <textarea id="q3_m1_ans" rows="2"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 4:</strong> Dois sistemas podem ter temperatura, mas apresentar ausência de calor? Explique a diferença entre esses dois conceitos.</p>
+                    <textarea id="q4_m1_ans" rows="3"></textarea>
+                </div>
+                <button class="quiz-btn" onclick="saveAnswersMod1()">Salvar Respostas do Questionário 1</button>
+                <p id="msg_modulo1" class="status-msg">Respostas do Questionário 1 salvas!</p>
+            </div>
+-->
+<!-- questionário - 1 -------------------FIM------------------------------ -->
+<!-- Resumo dos conceitos -------------------Início------------------------------ -->
+            
+
+<div class="summary-box">
+                <h3>Resumo dos Conceitos</h3>
+                <ul>
+                    <li><strong>Temperatura:</strong> É a grandeza física relacionada ao grau de agitação das partículas de um sistema (sua energia cinética média). As principais unidades são graus Celsius (°C), Fahrenheit (°F) e kelvin (K).</li>
+                    <li><strong>Calor:</strong> É a energia em trânsito que flui de um corpo para outro devido à diferença de temperatura. Medido em joules (J), calorias (cal) ou quilocalorias (kcal).</li>
+                    <li><strong>Equilíbrio Térmico:</strong> Ocorre quando dois ou mais sistemas atingem a mesma temperatura. <strong>Não há fluxo de calor entre eles</strong>, pois a agitação térmica das partículas igualou-se.</li>
+                </ul>
+            </div>
+
+<!-- Resumo dos conceitos -------------------Fim------------------------------ -->
+<!-- E a energia termica -------------------Início------------------------------ -->
+
+
+            <div class="energy-box">
+                <h3>E a Energia Térmica?</h3>
+                <p>Muitas vezes confundida com calor ou temperatura, a <strong>energia térmica</strong> é a soma total da energia cinética (movimento) de todas as partículas de um corpo. Diferente da temperatura (que é apenas a <em>média</em> da agitação), a energia térmica <strong>depende diretamente da massa do corpo</strong> (quantidade de partículas).</p>
+                <p><strong>Exemplo Prático:</strong> Imagine uma xícara de chá a 90 °C e a água de um oceano inteiro a 20 °C. O chá tem uma temperatura maior. No entanto, o oceano tem uma <strong>energia térmica colossalmente maior</strong> que a chávena, porque possui uma quantidade gigantesca de moléculas em movimento.</p>
+            </div>
+
+<!-- E a energia termica -------------------FIM------------------------------ -->
+<!-- -------Simulador temperatura vs energia térmica-----------início---- -->
+
+            <div class="sim-container" style="background: #1e293b;">
+                <h3 style="color: #f59e0b;">Simulador 2: Temperatura vs. Energia Térmica</h3>
+                <p style="font-size: 0.9rem; color: #cbd5e1;">Ajuste a temperatura e a massa. Descubra como um corpo mais frio pode ter mais energia térmica total do que um corpo muito quente!</p>
+                
+                <div class="energy-sim-grid">
+                    <div class="energy-panel">
+                        <h4 style="color: #ef4444; margin-bottom: 10px;">Sistema 1</h4>
+                        <canvas id="canvasEnergy1" width="300" height="150" style="border: 1px solid #334155; border-radius: 4px;"></canvas>
+                        <div class="energy-slider-group">
+                            <label>Temperatura (Agitação): <span id="lbl-t1">90</span> °C</label>
+                            <input type="range" id="range-t1" min="0" max="100" value="90">
+                        </div>
+                        <div class="energy-slider-group">
+                            <label>Massa (Qtd. de Partículas): <span id="lbl-m1">15</span></label>
+                            <input type="range" id="range-m1" min="5" max="200" value="15">
+                        </div>
+                        <div class="energy-slider-group" style="margin-top: 15px;">
+                            <label style="color: #f59e0b; font-weight: bold;">Energia Térmica Total:</label>
+                            <div class="energy-bar-container">
+                                <div id="bar-e1" class="energy-bar" style="background: #ef4444; width: 0%;"></div>
+                                <div id="text-e1" class="energy-val">0 J</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="energy-panel">
+                        <h4 style="color: #3b82f6; margin-bottom: 10px;">Sistema 2</h4>
+                        <canvas id="canvasEnergy2" width="300" height="150" style="border: 1px solid #334155; border-radius: 4px;"></canvas>
+                        <div class="energy-slider-group">
+                            <label>Temperatura (Agitação): <span id="lbl-t2">20</span> °C</label>
+                            <input type="range" id="range-t2" min="0" max="100" value="20">
+                        </div>
+                        <div class="energy-slider-group">
+                            <label>Massa (Qtd. de Partículas): <span id="lbl-m2">150</span></label>
+                            <input type="range" id="range-m2" min="5" max="200" value="150">
+                        </div>
+                        <div class="energy-slider-group" style="margin-top: 15px;">
+                            <label style="color: #f59e0b; font-weight: bold;">Energia Térmica Total:</label>
+                            <div class="energy-bar-container">
+                                <div id="bar-e2" class="energy-bar" style="background: #3b82f6; width: 0%;"></div>
+                                <div id="text-e2" class="energy-val">0 J</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<!-- -------Simulador temperatura vs energia térmica-----------FIM---- -->  
+<!-- questionário - 2 -------------------Início------------------------------ -->
+<!-- (oculto temporariamente para publicação)
+            <div class="quiz-container">
+                <h3>Questionário 2 (Energia Térmica)</h3>
+                <div class="question">
+                    <p><strong>Questão 1:</strong> No 'Sistema 1', adicione 150 partículas a 20 °C. No 'Sistema 2', adicione 30 partículas a 100 °C. Verifique se os sistemas possuem a mesma quantidade de energia térmica. Comente a relação entre temperatura, quantidade de partículas e energia térmica total com base nesse experimento.</p>
+                    <textarea id="q1_m1_sim2_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 2:</strong> Dois corpos constituídos pelo mesmo material e com massas idênticas, porém a temperaturas diferentes, possuem a mesma energia térmica? Explique.</p>
+                    <textarea id="q2_m1_sim2_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 3:</strong> É possível que um sistema com temperatura menor possua mais energia térmica do que outro sistema que esteja a uma temperatura maior?</p>
+                    <textarea id="q3_m1_sim2_ans" rows="3"></textarea>
+                </div>
+                <button class="quiz-btn" onclick="saveAnswersMod1Sim2()">Salvar Respostas do Questionário 2</button>
+                <p id="msg_modulo1_sim2" class="status-msg">Respostas do Questionário 2 salvas!</p>
+            </div>
+-->
+</section>
+
+    </div>
+</div>
+<!-- FIM -->
+
+
+<div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+    <div id="module-navigation"></div>
+</div>
+<script src="../js/components.js?v=2"></script>
+<script src="../js/main.js"></script>
+<script src="../js/simuladores/termologia/1_equilibrio.js"></script>
+<script src="../js/simuladores/termologia/2_energia.js"></script>
+<script src="../js/questionarios.js"></script>
+<script type="module" src="../js/cadeado.js"></script>
+
+<script>
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            if(typeof animateMod1 === 'function') animateMod1();
+            if(typeof animateEnergySim === 'function') animateEnergySim();
+        }, 300);
+    });
+</script>
+</body>
+
+
+</html>

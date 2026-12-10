@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dilatação Térmica - InteraLab</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    
+    <style>
+        .secao-dilatacao {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e2e8f0;
+        }
+        .formula-destaque {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid #2563eb;
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin: 16px 0;
+            font-size: 1.15rem;
+            color: #0f172a;
+        }
+        .relacao-coef-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 4px 12px;
+            font-weight: bold;
+            margin-left: 8px;
+            font-size: 1rem;
+        }
+        .modulo-container header { margin-bottom: 5px; }
+        .modulo-container header h1 { font-size: 1.4rem; margin: 0;}
+        
+        .realistic-theme {
+            background: #111827;
+            padding: 1rem;
+            border-radius: 10px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        
+        .canvas-wrapper {
+            background: #0b0f19;
+            padding: 5px;
+            border-radius: 6px;
+            border: 2px solid #374151;
+            margin: 10px 0; 
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            overflow: hidden;
+        }
+        
+        canvas {
+            display: block;
+            max-width: 100%;
+            background-color: #020617;
+            border-radius: 4px;
+            border: 1px solid #1e293b;
+        }
+
+        .controls-panel {
+            background: #1f2937;
+            padding: 10px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            background: #374151;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #4b5563;
+        }
+
+        .control-group label {
+            font-size: 0.75rem;
+            color: #e5e7eb;
+            font-weight: bold;
+        }
+
+        .control-group select, .control-group input {
+            background: #1f2937;
+            color: white;
+            border: 1px solid #4b5563;
+            padding: 4px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+
+        .bottom-action-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            border: 1px solid #64748b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            gap: 10px;
+        }
+
+        .temp-input-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-action:active { transform: scale(0.95); filter: brightness(1.2); }
+        
+        input[type=range] { accent-color: #60a5fa; cursor: pointer; margin-top: 5px; }
+
+        .float-display {
+            position: absolute;
+            background: rgba(11, 15, 25, 0.85);
+            border: 2px solid;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-family: monospace;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .alert-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            color: #fca5a5;
+            flex-grow: 1;
+            text-align: left;
+            line-height: 1.3;
+        }
+        /* Barra fixa no topo com a Logo e o Botão */
+.navbar-topo {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: sans-serif;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+.logo-interalab {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #1d4ed8;
+    text-decoration: none;
+}
+.menu-toggle-btn {
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    color: #1d4ed8;
+    cursor: pointer;
+}
+
+/* Fundo escurecido atrás do menu */
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+.menu-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* O Menu Lateral Deslizante */
+.side-menu-wrapper {
+    background: #ffffff;
+    position: fixed;
+    top: 0;
+    right: -300px; /* Começa escondido à direita */
+    height: 100%;
+    width: 300px;
+    box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+    z-index: 2000;
+    box-sizing: border-box;
+    padding: 30px 20px;
+    font-family: sans-serif;
+    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* Transição suave e moderna */
+}
+.side-menu-wrapper.active {
+    right: 0; /* Desliza para dentro da tela */
+}
+
+/* Elementos internos do menu */
+.menu-close-btn {
+    background: none;
+    border: none;
+    font-size: 2.2rem;
+    color: #475569;
+    cursor: pointer;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+}
+.menu-titulo {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 25px;
+    margin-top: 20px;
+}
+.side-menu-wrapper ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.side-menu-wrapper ul li {
+    margin-bottom: 8px;
+}
+.side-menu-wrapper ul li a {
+    display: block;
+    padding: 12px 15px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 0.95rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+}
+.side-menu-wrapper ul li a:hover {
+    background-color: #f1f5f9;
+    color: #1d4ed8;
+}
+.divisor-menu {
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 15px 0;
+}
+.modulo-container {
+    max-width: 1200px;     /* Define uma largura máxima confortável para leitura */
+    margin: 0 auto !important; /* Centraliza o conteúdo perfeitamente na tela */
+    padding: 30px 24px !important; /* Espaçamento interno padrão nas laterais */
+    width: 100% !important;   /* Força a ocupação total da largura */
+    box-sizing: border-box;
+}
+
+/* Garante que o cabeçalho superior e o simulador acompanhem o alinhamento */
+.navbar-topo {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+    </style>
+</head>
+<body>
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+<div class="container">
+    <header>
+        <h1>Dilatação Térmica</h1>
+        <p>A dilatação térmica é o fenômeno pelo qual os corpos aumentam de tamanho quando aquecidos e diminuem quando resfriados.</p>
+        <p>A variação de temperatura provoca, nos sólidos, alterações em suas dimensões. Assim, no estudo da dilatação térmica dos sólidos, fazemos uma separação em três partes: dilatação linear, dilatação superficial e dilatação volumétrica.</p>
+    </header>
+
+    <header>
+        <h1>Dilatação Linear</h1>
+        <p>A dilatação linear é o tipo de dilatação térmica em que a variação ocorre de forma predominante em apenas uma dimensão: o comprimento.</p>
+        <p>A variação do comprimento de um corpo depende de três fatores principais: o tamanho original do objeto, o material do qual ele é feito e o quanto a temperatura variou. Matematicamente, essa relação é expressa pela seguinte fórmula:</p>
+        <div class="formula-destaque">
+            <strong>ΔL = L₀ × α × ΔT</strong>
+        </div>
+        <p>Sendo:</p>
+        <ul class="info-list">
+            <li><strong>ΔL</strong>: variação do comprimento</li>
+            <li><strong>L₀</strong>: comprimento original do objeto</li>
+            <li><strong>α</strong>: coeficiente de dilatação linear do material</li>
+            <li><strong>ΔT</strong>: variação de temperatura</li>
+        </ul>
+    </header>
+
+    <section>
+        <p>O coeficiente de dilatação linear (α) é uma propriedade característica do material. Observe a tabela abaixo com o coeficiente para diferentes materiais:</p>
+        <table class="tabela-materiais">
+    <thead>
+        <tr>
+            <th>Material</th>
+            <th>Coeficiente de Dilatação Linear (α) [°C⁻¹]</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Zinco</td><td>26 × 10⁻⁶</td></tr>
+        <tr><td>Alumínio</td><td>24 × 10⁻⁶</td></tr>
+        <tr><td>Latão</td><td>20 × 10⁻⁶</td></tr>
+        <tr><td>Prata</td><td>19 × 10⁻⁶</td></tr>
+        <tr><td>Bronze</td><td>18 × 10⁻⁶</td></tr>
+        <tr><td>Cobre</td><td>16 × 10⁻⁶</td></tr>
+        <tr><td>Ouro</td><td>14 × 10⁻⁶</td></tr>
+        <tr><td>Ferro</td><td>13 × 10⁻⁶</td></tr>
+        <tr><td>Concreto</td><td>12 × 10⁻⁶</td></tr>
+        <tr><td>Platina</td><td>9 × 10⁻⁶</td></tr>
+        <tr><td>Vidro Comum</td><td>8 × 10⁻⁶</td></tr>
+        <tr><td>Vidro Pirex</td><td>4 × 10⁻⁶</td></tr>
+        <tr><td>Porcelana</td><td>3 × 10⁻⁶</td></tr>
+    </tbody>
+</table>
+</section>
+
+    <header>
+        <h1 style="color: #60a5fa;">🔬 Laboratório de Variação Linear</h1>
+    </header>
+    <div class="realistic-theme">
+        <div class="canvas-wrapper">
+            
+            <div class="float-display" style="top: 8px; left: 8px; border-color: #22c55e; text-align: center;" id="displayTempBox">
+                <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">ATUAL</div>
+                <div id="displayTemp" style="font-size: 1.1rem; color: #22c55e; font-weight: bold;">20.0°C</div>
+            </div>
+
+            <div class="float-display" style="top: 8px; left: 50%; transform: translateX(-50%); border-color: #64748b; text-align: center;">
+                <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">AMBIENTE</div>
+                <div style="font-size: 0.9rem; color: #cbd5e1; font-weight: bold;">20.0°C</div>
+            </div>
+
+            <div class="float-display" style="top: 8px; right: 8px; border-color: #60a5fa; text-align: right;">
+                <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">VARIAÇÃO (&Delta;L)</div>
+                <div style="font-size: 0.85rem; color: #e2e8f0; font-weight: bold;">Mat 1: <span id="displayDL1">+0.000 mm</span></div>
+                <div id="panelDL2" style="font-size: 0.85rem; color: #e2e8f0; font-weight: bold; margin-top: 2px;">Mat 2: <span id="displayDL2">+0.000 mm</span></div>
+            </div>
+
+            <canvas id="canvasExp" width="800" height="140"></canvas>
+            <canvas id="canvasMicro" width="800" height="80"></canvas>
+            
+        </div>
+
+        <div class="controls-panel">
+            <div class="control-group">
+                <label for="selectModo">Modo de Experimento:</label>
+                <select id="selectModo">
+                    <option value="1">Cilindro Único</option>
+                    <option value="2" selected>Comparação</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Comp. Inicial (L&sub0;): <span id="labelL0" style="color:#60a5fa;">1000</span> mm</label>
+                <input type="range" id="sliderL0" min="500" max="2000" step="100" value="1000">
+            </div>
+
+            <div class="control-group">
+                <label for="selectMat1">Material 1 (Sup):</label>
+                <select id="selectMat1">
+                    <option value="aluminio">Alumínio (&alpha; = 23 &times; 10⁻⁶/&deg;C)</option>
+                    <option value="cobre" selected>Cobre (&alpha; = 17 &times; 10⁻⁶/&deg;C)</option>
+                    <option value="aco">Aço (&alpha; = 11 &times; 10⁻⁶/&deg;C)</option>
+                    <option value="invar">Invar (&alpha; = 1.2 &times; 10⁻⁶/&deg;C)</option>
+                </select>
+            </div>
+
+            <div class="control-group" id="containerMat2">
+                <label for="selectMat2">Material 2 (Inf):</label>
+                <select id="selectMat2">
+                    <option value="aluminio" selected>Alumínio (&alpha; = 23 &times; 10⁻⁶/&deg;C)</option>
+                    <option value="cobre">Cobre (&alpha; = 17 &times; 10⁻⁶/&deg;C)</option>
+                    <option value="aco">Aço (&alpha; = 11 &times; 10⁻⁶/&deg;C)</option>
+                    <option value="invar">Invar (&alpha; = 1.2 &times; 10⁻⁶/&deg;C)</option>
+                </select>
+            </div>
+
+            <div class="bottom-action-bar">
+                <div class="temp-input-area">
+                    <label style="font-size: 0.85rem; color: #e5e7eb; font-weight: bold;">Alvo (&deg;C):</label>
+                    <input type="number" id="inputTempAlvo" value="80" min="-50" max="500" style="font-size: 1rem; font-weight: bold; text-align: center; width: 70px; padding: 4px; border-radius: 4px; background: #0f172a; color: white; border: 1px solid #4b5563;">
+                </div>
+                
+                <div class="alert-box">
+                    <b>⚠️ Limites (-50°C a 500°C):</b><br>
+                    <span style="color: #cbd5e1; font-size: 0.7rem; display: block; margin-top: 2px;">
+                        <b>Máx (500°C):</b> Mantém o estado sólido (o Alumínio funde a 660°C).<br>
+                        <b>Mín (-50°C):</b> A retração obedece ao limite óptico de leitura do micrômetro.
+                    </span>
+                </div>
+
+                <div class="btn-container">
+                    <button id="btnSimular" class="btn-action" style="background: #ef4444; width: 150px;">▶️ INICIAR</button>
+                    <button id="btnReset" class="btn-action" style="background: #64748b;">🔄</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         PARTE 2: DILATAÇÃO SUPERFICIAL
+    ========================================================================== -->
+    <div class="secao-dilatacao">
+        <header>
+            <h1>Dilatação Superficial</h1>
+            <p>A dilatação superficial ocorre quando a variação das dimensões do sólido é predominante em <strong>duas dimensões</strong> — comprimento e largura —, resultando na alteração de sua <strong>área (superfície)</strong>. Esse fenômeno é observado em chapas metálicas, placas solares, vidraças, discos e pisos cerâmicos (motivo pelo qual deixamos espaços preenchidos com rejunte entre as peças para absorver a expansão térmica sem quebrar ou estufar o revestimento).</p>
+            <p>Assim como na dilatação linear, o aumento (ou a redução) da área depende da área inicial do corpo, do material que o constitui e da variação de temperatura sofrida:</p>
+
+            <div class="formula-destaque">
+                <strong>&Delta;A = A₀ &times; &beta; &times; &Delta;T</strong>
+                <span class="relacao-coef-badge">com &beta; = 2&alpha;</span>
+            </div>
+
+            <p>Sendo:</p>
+            <ul class="info-list">
+                <li><strong>&Delta;A</strong>: variação da área superficial (A &minus; A₀)</li>
+                <li><strong>A₀</strong>: área inicial da superfície</li>
+                <li><strong>&beta;</strong>: coeficiente de dilatação superficial do material (&deg;C⁻¹), que equivale aproximadamente ao <strong>dobro</strong> do coeficiente linear (<strong>&beta; = 2&alpha;</strong>)</li>
+                <li><strong>&Delta;T</strong>: variação de temperatura (T &minus; T₀)</li>
+            </ul>
+        </header>
+
+        <div class="energy-box" style="margin-top: 1.2rem; margin-bottom: 1.8rem;">
+            <h3 style="font-size: 1.2rem; margin-bottom: 0.6rem;">💡 O que acontece com um furo em uma chapa aquecida?</h3>
+            <p style="margin-bottom: 0.6rem;">Imagine uma chapa metálica com um furo circular no centro. Ao aquecermos essa chapa, <strong>o furo aumenta ou diminui de tamanho?</strong></p>
+            <p style="margin-bottom: 0;"><strong>O furo aumenta!</strong> Quando a temperatura sobe, a agitação térmica faz com que a distância média entre todos os átomos do metal aumente em todas as direções — exatamente como ampliar uma fotografia com <em>zoom</em>. Assim, a cavidade ou o furo se dilata na mesma proporção que se estivesse preenchido pelo próprio material da chapa. É por esse motivo que podemos aquecer uma tampa metálica ou uma porca emperrada para afrouxá-la com facilidade!</p>
+        </div>
+
+        <header>
+            <h1 style="color: #60a5fa;">🔬 Laboratório de Variação Superficial</h1>
+        </header>
+        <div class="realistic-theme">
+            <div class="canvas-wrapper">
+                <div class="float-display" style="top: 8px; left: 8px; border-color: #22c55e; text-align: center;" id="supDisplayTempBox">
+                    <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">ATUAL</div>
+                    <div id="supDisplayTemp" style="font-size: 1.1rem; color: #22c55e; font-weight: bold;">20.0°C</div>
+                </div>
+
+                <div class="float-display" style="top: 8px; left: 50%; transform: translateX(-50%); border-color: #64748b; text-align: center;">
+                    <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">AMBIENTE</div>
+                    <div style="font-size: 0.9rem; color: #cbd5e1; font-weight: bold;">20.0°C</div>
+                </div>
+
+                <div class="float-display" style="top: 8px; right: 8px; border-color: #60a5fa; text-align: right;">
+                    <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">VARIAÇÃO (&Delta;A)</div>
+                    <div style="font-size: 0.85rem; color: #e2e8f0; font-weight: bold;">Área: <span id="supDisplayDA">+0.0 mm²</span></div>
+                    <div id="supPanelFuro" style="font-size: 0.82rem; color: #e2e8f0; font-weight: bold; margin-top: 2px;">Furo (&Delta;&Oslash;): <span id="supDisplayDFuro">+0.000 mm</span></div>
+                </div>
+
+                <canvas id="canvasSup" width="800" height="270"></canvas>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="supSelectModo">Formato da Chapa:</label>
+                    <select id="supSelectModo">
+                        <option value="furo" selected>Chapa com Furo Central</option>
+                        <option value="macica">Chapa Maciça (Sem Furo)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Chapa (<span id="supLabelL0" style="color:#60a5fa;">300 × 300</span> mm | A₀ = <span id="supLabelA0" style="color:#38bdf8;">900</span> cm²)</label>
+                    <input type="range" id="supSliderL0" min="200" max="500" step="50" value="300">
+                </div>
+
+                <div class="control-group">
+                    <label for="supSelectMat">Material (&beta; = 2&alpha;):</label>
+                    <select id="supSelectMat">
+                        <option value="aluminio" selected>Alumínio (&beta; = 48 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="latao">Latão (&beta; = 40 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="cobre">Cobre (&beta; = 32 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="ferro">Ferro (&beta; = 26 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="pirex">Vidro Pirex (&beta; = 8 &times; 10⁻⁶/&deg;C)</option>
+                    </select>
+                </div>
+
+                <div class="bottom-action-bar">
+                    <div class="temp-input-area">
+                        <label style="font-size: 0.85rem; color: #e5e7eb; font-weight: bold;">Alvo (&deg;C):</label>
+                        <input type="number" id="supInputTempAlvo" value="220" min="-50" max="500" style="font-size: 1rem; font-weight: bold; text-align: center; width: 70px; padding: 4px; border-radius: 4px; background: #0f172a; color: white; border: 1px solid #4b5563;">
+                    </div>
+
+                    <div class="alert-box">
+                        <b>🔎 Experimente os dois modos:</b><br>
+                        <span style="color: #cbd5e1; font-size: 0.72rem; display: block; margin-top: 2px;">
+                            Na <b>Chapa com Furo Central</b>, aqueça e observe na lupa como o diâmetro interno do furo se expande. Na <b>Chapa Maciça</b>, veja o crescimento simultâneo nas duas dimensões (&Delta;X e &Delta;Y).
+                        </span>
+                    </div>
+
+                    <div class="btn-container">
+                        <button id="supBtnSimular" class="btn-action" style="background: #ef4444; width: 150px;">▶️ INICIAR</button>
+                        <button id="supBtnReset" class="btn-action" style="background: #64748b;">🔄</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         PARTE 3: DILATAÇÃO VOLUMÉTRICA
+    ========================================================================== -->
+    <div class="secao-dilatacao">
+        <header>
+            <h1>Dilatação Volumétrica</h1>
+            <p>A dilatação volumétrica ocorre quando a expansão ou contração térmica é relevante nas <strong>três dimensões espaciais</strong> — comprimento, largura e altura —, provocando variação no <strong>volume total</strong> do corpo. Esse tipo de dilatação aplica-se a blocos maciços, esferas metálicas, peças de motores, estruturas tridimensionais e também aos líquidos e gases contidos em recipientes.</p>
+            <p>A variação de volume é diretamente proporcional ao volume inicial, ao coeficiente volumétrico característico do material e à variação de temperatura:</p>
+
+            <div class="formula-destaque">
+                <strong>&Delta;V = V₀ &times; &gamma; &times; &Delta;T</strong>
+                <span class="relacao-coef-badge">com &gamma; = 3&alpha;</span>
+            </div>
+
+            <p>Sendo:</p>
+            <ul class="info-list">
+                <li><strong>&Delta;V</strong>: variação do volume (V &minus; V₀)</li>
+                <li><strong>V₀</strong>: volume inicial do corpo</li>
+                <li><strong>&gamma;</strong>: coeficiente de dilatação volumétrica do material (&deg;C⁻¹), que nos sólidos isotrópicos equivale aproximadamente ao <strong>triplo</strong> do coeficiente linear (<strong>&gamma; = 3&alpha;</strong>)</li>
+                <li><strong>&Delta;T</strong>: variação de temperatura (T &minus; T₀)</li>
+            </ul>
+        </header>
+
+        <div class="summary-box" style="margin-top: 1.4rem; margin-bottom: 1.8rem;">
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.6rem;">📐 Relação Geral entre os Coeficientes (&alpha;, &beta; e &gamma;)</h3>
+            <p style="margin-bottom: 0.5rem;">Como um sólido isotrópico se dilata igualmente em cada eixo espacial (1D, 2D e 3D), os três coeficientes de dilatação de um mesmo material obedecem à proporção fundamental:</p>
+            <div style="text-align: center; font-size: 1.25rem; margin: 12px 0; background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                \[\frac{\alpha}{1} = \frac{\beta}{2} = \frac{\gamma}{3}\]
+            </div>
+            <table class="tabela-materiais" style="margin-top: 12px; margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th>Material</th>
+                        <th>Linear (&alpha;) [&deg;C⁻¹]</th>
+                        <th>Superficial (&beta; = 2&alpha;) [&deg;C⁻¹]</th>
+                        <th>Volumétrico (&gamma; = 3&alpha;) [&deg;C⁻¹]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Alumínio</td><td>24 &times; 10⁻⁶</td><td>48 &times; 10⁻⁶</td><td>72 &times; 10⁻⁶</td></tr>
+                    <tr><td>Latão</td><td>20 &times; 10⁻⁶</td><td>40 &times; 10⁻⁶</td><td>60 &times; 10⁻⁶</td></tr>
+                    <tr><td>Cobre</td><td>16 &times; 10⁻⁶</td><td>32 &times; 10⁻⁶</td><td>48 &times; 10⁻⁶</td></tr>
+                    <tr><td>Ferro</td><td>13 &times; 10⁻⁶</td><td>26 &times; 10⁻⁶</td><td>39 &times; 10⁻⁶</td></tr>
+                    <tr><td>Vidro Pirex</td><td>4 &times; 10⁻⁶</td><td>8 &times; 10⁻⁶</td><td>12 &times; 10⁻⁶</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="story-box" style="margin-bottom: 1.8rem;">
+            <strong>Experimento Clássico — O Anel de Gravesande:</strong> Idealizado no século XVIII pelo físico holandês Willem 's Gravesande, esse aparato consiste em uma esfera metálica suspensa por uma corrente e um anel cujo diâmetro interno é apenas uma fração de milímetro maior que o da esfera a 20&deg;C. À temperatura ambiente, a esfera atravessa o anel livremente; porém, após ser aquecida, seu volume aumenta (&Delta;V &gt; 0) e ela fica <strong>retida no anel</strong>. Ela só volta a passar se for resfriada ou se o próprio anel também for aquecido!
+        </div>
+
+        <header>
+            <h1 style="color: #60a5fa;">🔬 Laboratório de Variação Volumétrica</h1>
+        </header>
+        <div class="realistic-theme">
+            <div class="canvas-wrapper">
+                <div class="float-display" style="top: 8px; left: 8px; border-color: #22c55e; text-align: center;" id="volDisplayTempBox">
+                    <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">ATUAL</div>
+                    <div id="volDisplayTemp" style="font-size: 1.1rem; color: #22c55e; font-weight: bold;">20.0°C</div>
+                </div>
+
+                <div class="float-display" style="top: 8px; left: 50%; transform: translateX(-50%); border-color: #64748b; text-align: center;">
+                    <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">AMBIENTE</div>
+                    <div style="font-size: 0.9rem; color: #cbd5e1; font-weight: bold;">20.0°C</div>
+                </div>
+
+                <div class="float-display" style="top: 8px; right: 8px; border-color: #60a5fa; text-align: right;">
+                    <div style="font-size: 0.6rem; color: #9ca3af; margin-bottom: 2px; font-weight: bold;">VARIAÇÃO (&Delta;V)</div>
+                    <div style="font-size: 0.85rem; color: #e2e8f0; font-weight: bold;">&Delta;V: <span id="volDisplayDV">+0.0 mm³</span></div>
+                    <div id="volDisplayStatusExtra" style="font-size: 0.78rem; color: #4ade80; font-weight: bold; margin-top: 2px;">Anel: PASSA</div>
+                </div>
+
+                <canvas id="canvasVol" width="800" height="285"></canvas>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="volSelectModo">Modo de Experimento:</label>
+                    <select id="volSelectModo">
+                        <option value="anel" selected>Anel de Gravesande (Esfera 3D)</option>
+                        <option value="cubo">Cubo Maciço 3D (Eixos X, Y, Z)</option>
+                    </select>
+                </div>
+
+                <div class="control-group" id="volGroupAquecimento">
+                    <label for="volSelectAquecimento">Aquecer / Resfriar:</label>
+                    <select id="volSelectAquecimento">
+                        <option value="esfera" selected>Apenas a Esfera</option>
+                        <option value="ambos">Esfera + Anel Juntos</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label><span id="volLabelDimTitulo">Diâmetro Esfera (D₀):</span> <span id="volLabelDimValor" style="color:#60a5fa;">50 mm</span> (V₀ = <span id="volLabelV0" style="color:#38bdf8;">65.4 cm³</span>)</label>
+                    <input type="range" id="volSliderDim" min="40" max="80" step="5" value="50">
+                </div>
+
+                <div class="control-group">
+                    <label for="volSelectMat">Material (&gamma; = 3&alpha;):</label>
+                    <select id="volSelectMat">
+                        <option value="aluminio" selected>Alumínio (&gamma; = 72 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="latao">Latão (&gamma; = 60 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="cobre">Cobre (&gamma; = 48 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="ferro">Ferro (&gamma; = 39 &times; 10⁻⁶/&deg;C)</option>
+                        <option value="pirex">Vidro Pirex (&gamma; = 12 &times; 10⁻⁶/&deg;C)</option>
+                    </select>
+                </div>
+
+                <div class="bottom-action-bar">
+                    <div class="temp-input-area">
+                        <label style="font-size: 0.85rem; color: #e5e7eb; font-weight: bold;">Alvo (&deg;C):</label>
+                        <input type="number" id="volInputTempAlvo" value="240" min="-50" max="500" style="font-size: 1rem; font-weight: bold; text-align: center; width: 70px; padding: 4px; border-radius: 4px; background: #0f172a; color: white; border: 1px solid #4b5563;">
+                    </div>
+
+                    <div class="alert-box">
+                        <b>🧪 Roteiro Experimental:</b><br>
+                        <span style="color: #cbd5e1; font-size: 0.72rem; display: block; margin-top: 2px;">
+                            1) A 20°C, clique em <b>⬇️ TESTAR NO ANEL</b> e veja a esfera passar. 2) Erga a esfera, aqueça a 240°C e teste novamente (ela ficará retida!). 3) Resfrie de volta para 20°C com ela apoiada no anel ou aqueça <b>Esfera + Anel Juntos</b>!
+                        </span>
+                    </div>
+
+                    <div class="btn-container" style="flex-wrap: wrap;">
+                        <button id="volBtnTestarAnel" class="btn-action" style="background: #8b5cf6;">⬇️ TESTAR NO ANEL</button>
+                        <button id="volBtnSimular" class="btn-action" style="background: #ef4444; width: 140px;">▶️ INICIAR</button>
+                        <button id="volBtnReset" class="btn-action" style="background: #64748b;">🔄</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+    <div id="module-navigation"></div>
+</div>
+<script src="../js/simuladores/5_dilatacao.js"></script>
+<script src="../js/simuladores/termologia/3_dilatacao_sup.js?v=1"></script>
+<script src="../js/simuladores/termologia/3_dilatacao_vol.js?v=1"></script>
+<script src="../js/questionarios.js"></script>
+<script type="module" src="../js/cadeado.js"></script>
+
+<script src="../js/components.js?v=2"></script>
+<script src="../js/main.js"></script>
+</body>
+
+</html>

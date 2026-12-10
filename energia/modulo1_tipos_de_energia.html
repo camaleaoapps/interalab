@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1: Conceito e Tipos de Energia | InteraLab</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    <style>
+        .sim-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            margin: 2.5rem 0 !important;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .device-selector-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .device-select-btn {
+            padding: 9px 18px;
+            background: #0f172a;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .device-select-btn:hover {
+            background: #1e293b;
+            color: #f8fafc;
+            border-color: #38bdf8;
+        }
+        .device-select-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+        }
+
+        .bulb-type-toggle {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            background: #0b1329;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #1e293b;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .bulb-type-btn {
+            padding: 6px 14px;
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .bulb-type-btn:hover {
+            color: #f8fafc;
+        }
+        .bulb-type-btn.active {
+            background: #1e293b;
+            color: #fbbf24;
+            border-color: #fbbf24;
+        }
+
+        .sim-duplo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 900px) {
+            .sim-duplo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hud-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .hud-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .hud-card span {
+            display: block;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .hud-card strong {
+            font-size: 1.25rem;
+            color: #f8fafc;
+        }
+
+        /* Cartões dos 6 Tipos de Energia */
+        .energy-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 1.5rem 0;
+        }
+        .energy-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+            border-radius: 8px;
+            padding: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .energy-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        }
+        .energy-card-img {
+            width: 100%;
+            height: 155px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .energy-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 1.05rem;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .energy-card p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        /* Tabela e Conversor de Unidades */
+        .calc-unidades-container {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 1.5rem 0;
+            color: #f8fafc;
+        }
+        .calc-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-top: 15px;
+        }
+        .calc-field label {
+            display: block;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .calc-field input {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            color: #f8fafc;
+            font-size: 1.05rem;
+            font-weight: bold;
+            padding: 8px 12px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .calc-field input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="modulo-container">
+    <div class="container">
+        <section class="active">
+            <h1 class="main-title">Módulo 1: Conceito e Tipos de Energia</h1>
+            
+            <p style="font-size: 1.1rem; color: #475569; margin-bottom: 2rem;">
+                Neste módulo, exploraremos o conceito de energia, sua origem, unidades de medida, os tipos de energia, suas transformações e o princípio de conservação e transformação de energia.
+            </p>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 1: O CONCEITO DE ENERGIA E HISTÓRICO     -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem;">
+                1. O Que é Energia? Conceito e Perspectiva Histórica
+            </h2>
+
+            <p>
+                A palavra <strong>energia</strong> vem do grego <em>enérgeia</em>, que significa <strong>"em ação"</strong> ou <strong>"capacidade de agir"</strong>. No dia a dia, usamos esse termo em muitas situações: falamos na energia dos alimentos, na energia elétrica que chega às tomadas, na energia solar ou até quando dizemos que estamos "sem energia" após um exercício físico. Mas, afinal, o que é energia para a Física?
+            </p>
+
+            <div class="summary-box" style="border-left-color: #2563eb; background-color: #eff6ff; margin: 1.5rem 0;">
+                <h4 style="color: #1d4ed8; margin-top: 0;">Definição Física:</h4>
+                <p style="margin: 0; color: #1e293b; line-height: 1.7; font-size: 1rem;">
+                    <strong>Energia é a capacidade de realizar trabalho ou de produzir transformações — como colocar um corpo em movimento, aquecer um objeto, iluminar um ambiente ou gerar corrente elétrica.</strong>
+                </p>
+            </div>
+
+            <p>
+                A energia <strong>não é algo material</strong>: ela não tem massa, cor ou cheiro, nem ocupa espaço. Ela é uma grandeza física associada aos corpos e sistemas, que pode ser transferida de um corpo para outro ou se transformar de uma forma em outra.
+            </p>
+
+            <div class="story-box" style="border-left-color: #0284c7; background-color: #f0f9ff; margin: 20px 0;">
+                <h4 style="color: #0369a1; margin-top: 0;">📜 Raízes Históricas: Da "Força Viva" ao Princípio Universal</h4>
+                <p style="margin: 0 0 10px 0; color: #1e293b; line-height: 1.6;">
+                    • <strong>Gottfried Wilhelm Leibniz (século XVII):</strong> Percebeu que a grandeza \(m \cdot v^2\) (que ele batizou de <em>vis viva</em> ou "força viva") permanecia constante nas colisões elásticas, contrapondo-se à quantidade de movimento linear de Descartes (\(m \cdot v\)).
+                </p>
+                <p style="margin: 0 0 10px 0; color: #1e293b; line-height: 1.6;">
+                    • <strong>Thomas Young (1807):</strong> Foi o primeiro cientista moderno a empregar a palavra <em>energy</em> com significado científico para descrever a capacidade de movimento de um corpo.
+                </p>
+                <p style="margin: 0; color: #1e293b; line-height: 1.6;">
+                    • <strong>James Prescott Joule (1843):</strong> Através de seu célebre experimento com pás giratórias imersas em água aquecidas pelo peso de corpos em queda, provou que o trabalho mecânico e o calor são grandezas equivalentes (\(1\text{ cal} \approx 4,18\text{ J}\)), coroando a unificação da mecânica e da termodinâmica.
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 2: UNIDADES DE MEDIDA DE ENERGIA         -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                2. Unidades de Medida de Energia e Conversor Universal
+            </h2>
+
+            <p>
+                Dependendo da escala física observada e do ramo da ciência ou da tecnologia, diferentes unidades de medida são consagradas para quantificar a energia:
+            </p>
+
+            <ul style="color: #334155; line-height: 1.8;">
+                <li>
+                    <strong>Joule (\(\text{J}\)):</strong> A unidade oficial do <strong>Sistema Internacional de Unidades (SI)</strong>. Um Joule equivale ao trabalho realizado pela força constante de \(1\text{ Newton}\) atuando ao longo do deslocamento retilíneo de \(1\text{ metro}\):
+                    \[
+                    1\text{ J} = 1\text{ N} \cdot \text{m} = 1\text{ kg} \cdot \frac{\text{m}^2}{\text{s}^2}
+                    \]
+                </li>
+                <li>
+                    <strong>Caloria (\(\text{cal}\)) e Quilocaloria (\(\text{kcal}\)):</strong> Unidade histórica empregada na Termologia e na Ciência Nutricional. Uma caloria é a quantidade de calor requerida para elevar de \(14,5^\circ\text{C}\) para \(15,5^\circ\text{C}\) a temperatura de \(1\text{ g}\) de água destilada. Relação fundamental:
+                    \[
+                    1\text{ cal} \approx 4,184\text{ J} \quad \text{e} \quad 1\text{ kcal} = 1.000\text{ cal} = 4.184\text{ J}
+                    \]
+                </li>
+                <li>
+                    <strong>Quilowatt-hora (\(\text{kWh}\)):</strong> Unidade prática e comercial empregada pelas distribuidoras de energia elétrica residencial e industrial. Corresponde à energia transferida por um equipamento de potência \(1\text{ kW} = 1.000\text{ W}\) operando continuamente durante \(1\text{ hora} = 3.600\text{ segundos}\):
+                    \[
+                    1\text{ kWh} = 1.000\text{ W} \times 3.600\text{ s} = 3.600.000\text{ J} = 3,6 \cdot 10^6\text{ J} = 3,6\text{ MJ}
+                    \]
+                </li>
+                <li>
+                    <strong>Elétron-volt (\(\text{eV}\)):</strong> Unidade utilizada na física atômica, mecânica quântica e semicondutores. Corresponde à energia cinética adquirida por um elétron (\(q = e \approx 1,602 \cdot 10^{-19}\text{ C}\)) ao ser acelerado por uma diferença de potencial elétrico de \(1\text{ Volt}\):
+                    \[
+                    1\text{ eV} \approx 1,602 \cdot 10^{-19}\text{ J}
+                    \]
+                </li>
+            </ul>
+
+            <!-- Conversor Interativo de Unidades -->
+            <div class="calc-unidades-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 10px;">
+                    <h3 style="margin: 0; color: #38bdf8; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                        Conversor de Unidades de Energia
+                    </h3>
+                    <span style="font-size: 0.8rem; color: #94a3b8;">Digite em qualquer campo para conversão instantânea</span>
+                </div>
+
+                <div class="calc-inputs-grid">
+                    <div class="calc-field">
+                        <label for="calc-joules">Joule (J) [SI Oficial]:</label>
+                        <input type="number" id="calc-joules" value="100" min="0" step="1">
+                    </div>
+                    <div class="calc-field">
+                        <label for="calc-calorias">Caloria (cal):</label>
+                        <input type="number" id="calc-calorias" value="23.9" min="0" step="0.1">
+                    </div>
+                    <div class="calc-field">
+                        <label for="calc-kcal">Quilocaloria (kcal / Alimentos):</label>
+                        <input type="number" id="calc-kcal" value="0.0239" min="0" step="0.001">
+                    </div>
+                    <div class="calc-field">
+                        <label for="calc-kwh">Quilowatt-hora (kWh / Conta de Luz):</label>
+                        <input type="number" id="calc-kwh" value="0.0000278" min="0" step="0.00001">
+                    </div>
+                    <div class="calc-field">
+                        <label for="calc-ev">Elétron-volt (eV / Física Atômica):</label>
+                        <input type="text" id="calc-ev" value="6,24 × 10²⁰" readonly style="opacity: 0.9; cursor: default;">
+                    </div>
+                </div>
+
+                <div id="calc-curiosidade" style="margin-top: 15px; padding: 12px; background: #1e293b; border-radius: 6px; font-size: 0.9rem; color: #cbd5e1; border-left: 3px solid #38bdf8;">
+                    💡 <strong>Exemplo Didático:</strong> <strong>100 J</strong> de energia elétrica alimentam uma lâmpada LED moderna de 10 W por 10 segundos. Numa lâmpada incandescente, 95 J viram calor no ambiente e só 5 J viram luz!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 3: OS 6 TIPOS FUNDAMENTAIS DE ENERGIA    -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                3. Os Seis Tipos Fundamentais de Energia na Natureza
+            </h2>
+
+            <p>
+                A energia é <strong>única</strong>, mas a matéria e as interações fundamentais da Física permitem que ela se manifeste em seis formas macroscópicas e microscópicas principais:
+            </p>
+
+            <div class="energy-cards-grid">
+                <!-- 1. Mecânica -->
+                <div class="energy-card" style="border-top-color: #2563eb;">
+                    <img src="../imagens/energia_mecanica.jpg" alt="Energia Mecânica: Montanha-russa e turbinas eólicas" class="energy-card-img">
+                    <h4>1. Energia Mecânica (\(E_m\))</h4>
+                    <p>
+                        Associada ao <strong>movimento dos corpos</strong> (Energia Cinética) e à <strong>altura ou deformação elástica</strong> (Energia Potencial Gravitacional e Elástica).
+                    </p>
+                    <p style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.88rem; color: #1e40af;">
+                        <strong>Exemplos:</strong> A energia mecânica pode ser encontrada em um carro em movimento, em um carrinho de montanha-russa, nas pás girando em uma turbina eólica, na água no alto de uma cachoeira ou em uma mola comprimida.
+                    </p>
+                </div>
+
+                <!-- 2. Térmica -->
+                <div class="energy-card" style="border-top-color: #ef4444;">
+                    <img src="../imagens/energia_termica.jpg" alt="Energia Térmica: Água em ebulição sobre chama" class="energy-card-img">
+                    <h4>2. Energia Térmica (\(E_t\))</h4>
+                    <p>
+                        Associada ao <strong>grau de agitação das moléculas</strong> de um corpo: quanto maior a temperatura, maior a agitação térmica. Quando transferida entre corpos, recebe o nome de <strong>calor</strong>.
+                    </p>
+                    <p style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.88rem; color: #991b1b;">
+                        <strong>Exemplos:</strong> A energia térmica pode ser encontrada na água fervendo em uma panela, na chama de um fogão, em um ferro de passar roupas aquecido, no vapor de uma caldeira e no calor do nosso próprio corpo.
+                    </p>
+                </div>
+
+                <!-- 3. Elétrica -->
+                <div class="energy-card" style="border-top-color: #38bdf8;">
+                    <img src="../imagens/energia_eletrica.jpg" alt="Energia Elétrica: Torres de transmissão e corrente elétrica" class="energy-card-img">
+                    <h4>3. Energia Elétrica (\(E_{el}\))</h4>
+                    <p>
+                        Associada ao <strong>movimento ordenado de cargas elétricas</strong> (corrente elétrica) no interior de fios condutores e à diferença de potencial elétrico (tensão).
+                    </p>
+                    <p style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.88rem; color: #0369a1;">
+                        <strong>Exemplos:</strong> A energia elétrica pode ser encontrada nas tomadas e redes de transmissão das cidades, no funcionamento de televisores, chuveiros e computadores, e na natureza sob a forma de raios e relâmpagos.
+                    </p>
+                </div>
+
+                <!-- 4. Química -->
+                <div class="energy-card" style="border-top-color: #10b981;">
+                    <img src="../imagens/energia_quimica.jpg" alt="Energia Química: Baterias, alimentos e ligações moleculares" class="energy-card-img">
+                    <h4>4. Energia Química (\(E_q\))</h4>
+                    <p>
+                        Energia <strong>armazenada nas ligações químicas</strong> entre os átomos das substâncias, sendo liberada quando essas substâncias sofrem transformações ou reações químicas.
+                    </p>
+                    <p style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.88rem; color: #065f46;">
+                        <strong>Exemplos:</strong> A energia química pode ser encontrada em pilhas e baterias, nos alimentos que consumimos diariamente, nos combustíveis (gasolina, etanol, diesel, gás de cozinha) e na lenha ou carvão.
+                    </p>
+                </div>
+
+                <!-- 5. Radiante / Luminosa -->
+                <div class="energy-card" style="border-top-color: #f59e0b;">
+                    <img src="../imagens/energia_luminosa.jpg" alt="Energia Luminosa: Luz solar, painel fotovoltaico e lâmpada" class="energy-card-img">
+                    <h4>5. Energia Luminosa / Radiante (\(E_{rad}\))</h4>
+                    <p>
+                        Energia transportada através do espaço por <strong>ondas eletromagnéticas</strong> (como a luz), que conseguem se propagar até mesmo no vácuo.
+                    </p>
+                    <p style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.88rem; color: #92400e;">
+                        <strong>Exemplos:</strong> A energia luminosa pode ser encontrada na radiação solar que ilumina e aquece a Terra, na luz emitida por lâmpadas, velas e telas de celular, no feixe de um laser e nas ondas de micro-ondas e raios X.
+                    </p>
+                </div>
+
+                <!-- 6. Nuclear -->
+                <div class="energy-card" style="border-top-color: #8b5cf6;">
+                    <img src="../imagens/energia_nuclear.jpg" alt="Energia Nuclear: Fissão do núcleo atômico e usina nuclear" class="energy-card-img">
+                    <h4>6. Energia Nuclear (\(E_{nuc}\))</h4>
+                    <p>
+                        Energia armazenada no <strong>núcleo dos átomos</strong>, liberada em grande quantidade quando núcleos pesados se dividem (fissão nuclear) ou núcleos leves se unem (fusão nuclear).
+                    </p>
+                    <p style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.88rem; color: #5b21b6;">
+                        <strong>Exemplos:</strong> A energia nuclear pode ser encontrada no interior do Sol e das estrelas (fusão do hidrogênio), no urânio utilizado nas usinas nucleares (como Angra 1 e 2) e em equipamentos médicos de radioterapia.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 4: TRANSFORMAÇÕES DE ENERGIA             -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                4. Transformações de Energia no Cotidiano e em Dispositivos
+            </h2>
+
+            <p>
+                No universo e na tecnologia diária, a energia está em contínua interconversão de uma forma para outra:
+            </p>
+
+            <div style="overflow-x: auto; margin: 1.5rem 0;">
+                <table style="width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                    <thead style="background: #f1f5f9; color: #1e293b; text-align: left; font-size: 0.9rem;">
+                        <tr>
+                            <th style="padding: 12px 16px; border-bottom: 2px solid #cbd5e1;">Aparelho / Sistema</th>
+                            <th style="padding: 12px 16px; border-bottom: 2px solid #cbd5e1;">Energia de Entrada (Fornecida)</th>
+                            <th style="padding: 12px 16px; border-bottom: 2px solid #cbd5e1;">Energia Útil Obtida</th>
+                            <th style="padding: 12px 16px; border-bottom: 2px solid #cbd5e1;">Energia Degradada / Dissipada</th>
+                        </tr>
+                    </thead>
+                    <tbody style="font-size: 0.9rem; color: #334155;">
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 12px 16px; font-weight: bold; color: #1e3a8a;">Lâmpada Elétrica</td>
+                            <td style="padding: 12px 16px;">Elétrica</td>
+                            <td style="padding: 12px 16px; color: #d97706; font-weight: 600;">Luminosa (Luz visível)</td>
+                            <td style="padding: 12px 16px; color: #dc2626;">Térmica (Calor que aquece o bulbo)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9; background: #fafafa;">
+                            <td style="padding: 12px 16px; font-weight: bold; color: #1e3a8a;">Usina Hidrelétrica</td>
+                            <td style="padding: 12px 16px;">Potencial Gravitacional da represa</td>
+                            <td style="padding: 12px 16px; color: #0284c7; font-weight: 600;">Elétrica (nas linhas de transmissão)</td>
+                            <td style="padding: 12px 16px; color: #dc2626;">Atrito viscoso da água, calor nos enrolamentos</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 12px 16px; font-weight: bold; color: #1e3a8a;">Motor de Automóvel</td>
+                            <td style="padding: 12px 16px;">Química (Gasolina / Etanol)</td>
+                            <td style="padding: 12px 16px; color: #059669; font-weight: 600;">Mecânica (Tração e rotação das rodas)</td>
+                            <td style="padding: 12px 16px; color: #dc2626;">Térmica (Radiador, gases do escapamento, som)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9; background: #fafafa;">
+                            <td style="padding: 12px 16px; font-weight: bold; color: #1e3a8a;">Atleta / Organismo Humano</td>
+                            <td style="padding: 12px 16px;">Química (Glicose / Alimentos)</td>
+                            <td style="padding: 12px 16px; color: #059669; font-weight: 600;">Mecânica (Trabalho muscular)</td>
+                            <td style="padding: 12px 16px; color: #dc2626;">Térmica (Calor metabólico, evaporação do suor)</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px 16px; font-weight: bold; color: #1e3a8a;">Painel Fotovoltaico</td>
+                            <td style="padding: 12px 16px;">Luminosa / Radiante (Sol)</td>
+                            <td style="padding: 12px 16px; color: #0284c7; font-weight: 600;">Elétrica (Efeito fotovoltaico)</td>
+                            <td style="padding: 12px 16px; color: #dc2626;">Térmica (Aquecimento das placas de silício)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 5: O PRINCÍPIO DA CONSERVAÇÃO E A LÂMPADA -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                5. O Princípio da Conservação da Energia
+            </h2>
+
+            <p>
+                O <strong>Princípio da Conservação da Energia</strong> é uma das leis mais fundamentais da Física. Ele afirma que a energia nunca surge do nada e nunca desaparece:
+            </p>
+
+            <div class="summary-box" style="border-left-color: #10b981; background-color: #ecfdf5; margin: 1.5rem 0;">
+                <h4 style="color: #047857; margin-top: 0;">Princípio da Conservação da Energia:</h4>
+                <p style="margin: 0; color: #1e293b; line-height: 1.7; font-size: 1rem;">
+                    <em>"A energia não pode ser criada nem destruída; ela apenas se transforma de um tipo em outro ou se transfere de um corpo para outro. A quantidade total de energia permanece sempre constante."</em>
+                </p>
+                <div style="margin-top: 10px; font-size: 1.15rem; color: #065f46; font-weight: bold; text-align: center;">
+                    \[
+                    E_{\text{entrada}} = E_{\text{útil}} + E_{\text{dissipada}} \quad \Longleftrightarrow \quad \sum E_{\text{inicial}} = \sum E_{\text{final}}
+                    \]
+                </div>
+            </div>
+
+            <p>
+                Observe no esquema abaixo o que acontece passo a passo quando uma <strong>pilha fornece 100 unidades de energia química (por exemplo, \(100\text{ J}\))</strong> para acender uma lâmpada em um circuito elétrico simples:
+            </p>
+
+            <!-- Diagrama Vetorial Fiel: Circuito Pilha-Lâmpada e Cascata de Conservação (100 Unidades) -->
+            <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin: 1.5rem 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                <svg viewBox="0 0 920 470" style="width: 100%; height: auto; display: block; font-family: system-ui, -apple-system, sans-serif;">
+                    <!-- ==================================================== -->
+                    <!-- LINHAS CONECTORAS EM DEGRAU (PRETAS ESPESSAS)        -->
+                    <!-- ==================================================== -->
+                    <!-- Etapa 1: Da Pilha (100) para Calor Pilha (10) e Elétrica Circuito (90) -->
+                    <path d="M 190 115 L 220 115 M 220 75 L 220 190 M 220 75 L 245 75 M 220 190 L 245 190" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="square"/>
+
+                    <!-- Etapa 2: Da Elétrica Circuito (90) para Calor Circuito (20) e Elétrica Lâmpada (70) -->
+                    <path d="M 435 190 L 460 190 M 460 155 L 460 270 M 460 155 L 485 155 M 460 270 L 485 270" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="square"/>
+
+                    <!-- Etapa 3: Da Elétrica Lâmpada (70) para Calor Lâmpada (60) e Luminosa Lâmpada (10) -->
+                    <path d="M 675 270 L 700 270 M 700 245 L 700 365 M 700 245 L 725 245 M 700 365 L 725 365" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="square"/>
+
+                    <!-- ==================================================== -->
+                    <!-- BLOCO 1: ENERGIA QUÍMICA DA PILHA (100 UNIDADES)     -->
+                    <!-- ==================================================== -->
+                    <rect x="10" y="60" width="180" height="110" rx="18" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
+                    <text x="100" y="86" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Energia</text>
+                    <text x="100" y="107" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Química da</text>
+                    <text x="100" y="128" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">PILHA</text>
+                    <text x="100" y="152" text-anchor="middle" font-size="15" font-weight="800" fill="#b45309">(100 Unidades)</text>
+
+                    <!-- ==================================================== -->
+                    <!-- COLUNA 2: CALOR NA PILHA (10) E ELÉTRICA CIRCUITO (90) -->
+                    <!-- ==================================================== -->
+                    <!-- Calor que aquece a pilha (10 Unidades) -->
+                    <rect x="245" y="25" width="190" height="96" rx="16" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                    <text x="340" y="53" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">Calor que</text>
+                    <text x="340" y="75" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">aquece a pilha</text>
+                    <text x="340" y="99" text-anchor="middle" font-size="15" font-weight="800" fill="#fef2f2">(10 Unidades)</text>
+
+                    <!-- Energia elétrica para o circuito (90 Unidades) -->
+                    <rect x="245" y="140" width="190" height="96" rx="16" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                    <text x="340" y="168" text-anchor="middle" font-size="15" font-weight="800" fill="#064e3b">Energia elétrica</text>
+                    <text x="340" y="190" text-anchor="middle" font-size="15" font-weight="800" fill="#064e3b">para o circuito</text>
+                    <text x="340" y="214" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">(90 Unidades)</text>
+
+                    <!-- ==================================================== -->
+                    <!-- COLUNA 3: CALOR CIRCUITO (20) E ELÉTRICA LÂMPADA (70) -->
+                    <!-- ==================================================== -->
+                    <!-- Calor que aquece o circuito (20 Unidades) -->
+                    <rect x="485" y="105" width="190" height="96" rx="16" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                    <text x="580" y="133" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">Calor que</text>
+                    <text x="580" y="155" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">aquece o circuito</text>
+                    <text x="580" y="179" text-anchor="middle" font-size="15" font-weight="800" fill="#fef2f2">(20 Unidades)</text>
+
+                    <!-- Energia elétrica para a lâmpada (70 Unidades) -->
+                    <rect x="485" y="220" width="190" height="96" rx="16" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                    <text x="580" y="248" text-anchor="middle" font-size="15" font-weight="800" fill="#064e3b">Energia elétrica</text>
+                    <text x="580" y="270" text-anchor="middle" font-size="15" font-weight="800" fill="#064e3b">para a lâmpada</text>
+                    <text x="580" y="294" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">(70 Unidades)</text>
+
+                    <!-- ==================================================== -->
+                    <!-- COLUNA 4: CALOR LÂMPADA (60) E LUMINOSA LÂMPADA (10)  -->
+                    <!-- ==================================================== -->
+                    <!-- Calor que aquece a Lâmpada (60 Unidades) -->
+                    <rect x="725" y="195" width="185" height="96" rx="16" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                    <text x="817" y="223" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">Calor que</text>
+                    <text x="817" y="245" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">aquece a lâmpada</text>
+                    <text x="817" y="269" text-anchor="middle" font-size="15" font-weight="800" fill="#fef2f2">(60 Unidades)</text>
+
+                    <!-- Energia Luminosa na Lâmpada (10 Unidades) -->
+                    <rect x="725" y="315" width="185" height="106" rx="16" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
+                    <text x="817" y="341" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Energia</text>
+                    <text x="817" y="362" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Luminosa na</text>
+                    <text x="817" y="383" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Lâmpada</text>
+                    <text x="817" y="407" text-anchor="middle" font-size="15" font-weight="800" fill="#b45309">(10 Unidades)</text>
+
+                    <!-- ==================================================== -->
+                    <!-- REQUADRO INFERIOR ESQUERDO: DESENHO DO CIRCUITO       -->
+                    <!-- ==================================================== -->
+                    <g transform="translate(10, 225)">
+                        <rect x="0" y="0" width="335" height="235" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+
+                        <!-- Rótulo Pilha -->
+                        <text x="85" y="22" text-anchor="middle" font-size="14" font-weight="700" font-family="serif" fill="#0f172a">pilha</text>
+
+                        <!-- Sinais + e - -->
+                        <text x="18" y="48" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a">+</text>
+                        <text x="150" y="52" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a">−</text>
+
+                        <!-- Desenho da Pilha Cilíndrica Inclinada -->
+                        <g transform="rotate(-7, 85, 52)">
+                            <!-- Corpo central verde-oliva -->
+                            <rect x="42" y="32" width="84" height="40" fill="#7c7d4c" stroke="#1e293b" stroke-width="1.5"/>
+                            <!-- Faixa laranja esquerda (+) -->
+                            <rect x="32" y="32" width="14" height="40" fill="#f97316" stroke="#1e293b" stroke-width="1.5"/>
+                            <!-- Faixa laranja direita (-) -->
+                            <rect x="122" y="32" width="12" height="40" fill="#f97316" stroke="#1e293b" stroke-width="1.5"/>
+                            <!-- Face elíptica esquerda (+) -->
+                            <ellipse cx="32" cy="52" rx="6" ry="20" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/>
+                            <!-- Pino positivo -->
+                            <circle cx="30" cy="52" r="3.5" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+                        </g>
+
+                        <!-- Brilho / Halo da Lâmpada Acesa -->
+                        <circle cx="268" cy="68" r="38" fill="#fef08a" opacity="0.65"/>
+                        <g stroke="#facc15" stroke-width="1.8" stroke-dasharray="3,3">
+                            <line x1="268" y1="22" x2="268" y2="12"/>
+                            <line x1="230" y1="42" x2="218" y2="34"/>
+                            <line x1="306" y1="42" x2="318" y2="34"/>
+                            <line x1="225" y1="72" x2="212" y2="72"/>
+                            <line x1="311" y1="72" x2="324" y2="72"/>
+                            <line x1="235" y1="95" x2="223" y2="104"/>
+                            <line x1="301" y1="95" x2="313" y2="104"/>
+                        </g>
+
+                        <!-- Rótulo Lâmpada Acesa -->
+                        <text x="268" y="25" text-anchor="middle" font-size="14" font-weight="700" font-family="serif" fill="#0f172a">lâmpada acesa</text>
+
+                        <!-- Bulbo da Lâmpada -->
+                        <path d="M 255 92 C 250 78, 248 52, 268 52 C 288 52, 286 78, 281 92 Z" fill="#fde047" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Filamento interno -->
+                        <path d="M 263 92 L 260 66 L 268 72 L 276 66 L 273 92" fill="none" stroke="#451a03" stroke-width="1.3"/>
+                        <!-- Base / Soquete laranja da lâmpada -->
+                        <ellipse cx="268" cy="95" rx="14" ry="5" fill="#fb923c" stroke="#1e293b" stroke-width="1.4"/>
+                        <path d="M 252 95 L 246 108 C 246 114, 290 114, 290 108 L 284 95 Z" fill="#f97316" stroke="#1e293b" stroke-width="1.4"/>
+
+                        <!-- Base da Chave Fechada (inferior) -->
+                        <!-- Tablado marrom -->
+                        <polygon points="105,202 120,192 222,192 208,202" fill="#92400e" stroke="#1e293b" stroke-width="1.4"/>
+                        <rect x="105" y="202" width="103" height="10" fill="#78350f" stroke="#1e293b" stroke-width="1.4"/>
+                        <!-- Suportes metálicos da chave -->
+                        <rect x="132" y="174" width="11" height="22" fill="#84cc16" stroke="#1e293b" stroke-width="1.3"/>
+                        <rect x="172" y="174" width="11" height="22" fill="#84cc16" stroke="#1e293b" stroke-width="1.3"/>
+                        <!-- Haste metálica fechada conectando os dois contatos -->
+                        <rect x="137" y="178" width="58" height="5" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.3"/>
+                        <!-- Cabo isolante da chave -->
+                        <rect x="192" y="176.5" width="18" height="8" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+                        <text x="160" y="226" text-anchor="middle" font-size="14" font-weight="700" font-family="serif" fill="#0f172a">chave fechada</text>
+
+                        <!-- Fios Condutores Pretos -->
+                        <!-- Fio 1: Polo + da pilha até a chave -->
+                        <path d="M 32 58 C 12 95, 18 195, 132 195" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+                        <!-- Fio 2: Polo - da pilha até a base da lâmpada -->
+                        <path d="M 136 47 C 190 48, 222 88, 248 103" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+                        <!-- Fio 3: Saída da lâmpada até a chave -->
+                        <path d="M 288 106 C 318 135, 295 195, 183 195" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+                    </g>
+
+                    <!-- Resumo de Soma no Rodapé Direito do SVG -->
+                    <rect x="365" y="428" width="545" height="32" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="637" y="449" text-anchor="middle" font-size="13.5" font-weight="800" fill="#065f46">
+                        Total Final = 10 (pilha) + 20 (circuito) + 60 (calor lâmpada) + 10 (luz) = 100 Unidades
+                    </text>
+                </svg>
+            </div>
+
+            <div class="story-box" style="border-left-color: #f59e0b; background-color: #fffbeb; margin: 20px 0;">
+                <h4 style="color: #b45309; margin-top: 0;">Análise do Princípio da Conservação na Lâmpada (100 J)</h4>
+                <p style="margin: 0 0 12px 0; color: #1e293b; line-height: 1.7;">
+                    Repare como a energia se conserva em todas as etapas: a pilha começa com <strong>\(100\text{ unidades}\)</strong> de energia química; parte vira <strong>energia térmica (calor)</strong> na própria pilha (\(10\)), nos fios do circuito (\(20\)) e na lâmpada (\(60\)), enquanto <strong>\(10\text{ unidades}\)</strong> se transformam em <strong>energia luminosa</strong>. Somando todas as parcelas finais (\(10 + 20 + 60 + 10\)), continuamos com exatamente <strong>\(100\text{ unidades}\)</strong>!
+                </p>
+                <p style="margin: 0 0 12px 0; color: #1e293b; line-height: 1.7;">
+                    Da mesma forma, se olharmos apenas para uma lâmpada que recebe diretamente <strong>\(100\text{ J}\) de energia elétrica</strong>, o percentual que vira luz ou calor depende da tecnologia da lâmpada, mas a soma total permanece sempre igual a \(100\text{ J}\):
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div style="background: #ffffff; padding: 14px; border-radius: 6px; border: 1px solid #fde68a;">
+                        <strong style="color: #b45309;">Lâmpada Incandescente Antiga (Filamento):</strong>
+                        <p style="margin: 6px 0 0 0; font-size: 0.9rem; color: #451a03; line-height: 1.6;">
+                            • Recebe <strong>\(100\text{ J}\)</strong> de energia elétrica.<br>
+                            • Cerca de <strong>\(5\text{ J}\) a \(10\text{ J}\)</strong> viram <strong>Energia Luminosa</strong>.<br>
+                            • Cerca de <strong>\(90\text{ J}\) a \(95\text{ J}\)</strong> viram <strong>Energia Térmica (Calor)</strong>.<br>
+                            • Quantidade total: <strong>\(100\text{ J}\)</strong> (constante).
+                        </p>
+                    </div>
+                    <div style="background: #ffffff; padding: 14px; border-radius: 6px; border: 1px solid #fed7aa;">
+                        <strong style="color: #c2410c;">Lâmpada LED Moderna:</strong>
+                        <p style="margin: 6px 0 0 0; font-size: 0.9rem; color: #431407; line-height: 1.6;">
+                            • Recebe <strong>\(100\text{ J}\)</strong> de energia elétrica.<br>
+                            • Cerca de <strong>\(25\text{ J}\)</strong> viram <strong>Energia Luminosa</strong>.<br>
+                            • Cerca de <strong>\(75\text{ J}\)</strong> viram <strong>Energia Térmica (Calor)</strong>.<br>
+                            • Quantidade total: <strong>\(100\text{ J}\)</strong> (constante).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 6: LABORATÓRIO VIRTUAL (ESTILO CHIONGLAB) -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                6. Laboratório Virtual: Transformações e Conservação de Energia
+            </h2>
+
+            <p>
+                Explore os simuladores interativos abaixo (construídos no estilo de diagrama técnico dinâmico do <strong>Chiong Lab</strong>). Alterne entre a <strong>Usina Hidrelétrica</strong>, a <strong>Usina Termoelétrica</strong>, a <strong>Usina Nuclear</strong> e a <strong>Usina Geotérmica</strong>. Altere os parâmetros nos controles deslizantes e observe o comportamento físico em corte, os fluxos térmicos/mecânicos e a potência gerada em tempo real:
+            </p>
+
+            <div class="sim-container" style="background: #ffffff; border: 1px solid #cbd5e1; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); padding: 20px; border-radius: 12px;">
+                <!-- Seletor de Cenários -->
+                <div class="device-selector-tabs" style="margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button class="device-select-btn active" data-device="hidreletrica" style="background: #f8fafc; color: #334155; border-color: #cbd5e1;">
+                        1. Usina Hidrelétrica (Corte Técnico da Barragem)
+                    </button>
+                    <button class="device-select-btn" data-device="termoeletrica" style="background: #f8fafc; color: #334155; border-color: #cbd5e1;">
+                        2. Usina Termoelétrica (Combustão + Caldeira a Vapor + Conservação)
+                    </button>
+                    <button class="device-select-btn" data-device="nuclear" style="background: #f8fafc; color: #334155; border-color: #cbd5e1;">
+                        3. Usina Nuclear (Fissão PWR + Gerador de Vapor + Torre de Resfriamento)
+                    </button>
+                    <button class="device-select-btn" data-device="geotermica" style="background: #f8fafc; color: #334155; border-color: #cbd5e1;">
+                        4. Usina Geotérmica (Ciclo Flash + Poço de Injeção + Magma)
+                    </button>
+                    <button class="device-select-btn" data-device="eolica" style="background: #f8fafc; color: #334155; border-color: #cbd5e1;">
+                        5. Turbina Eólica (Pás Giratórias + Nacele + Consumidor)
+                    </button>
+                    <button class="device-select-btn" data-device="heliotermica" style="background: #f8fafc; color: #334155; border-color: #cbd5e1;">
+                        6. Usina Heliotérmica (Helióstatos + Torre de Sais + Turbina a Vapor)
+                    </button>
+                </div>
+
+                <!-- Controles Superiores Estilo Chiong Lab (Equações e Sliders Integrados) -->
+                <div id="chionglab-top-controls" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 18px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                    <!-- Controles da Hidrelétrica -->
+                    <div id="ctrl-group-hidro" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; width: 100%; justify-content: space-between;">
+                        <div style="font-size: 1.05rem; color: #0f172a;">
+                            \(h = \) <strong id="lbl-hidro-h">100</strong> \(\text{m}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(\eta = \) <strong id="lbl-hidro-eta">90</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(P_{\text{elétrica}} = \) <strong id="lbl-hidro-pelec" style="color: #2563eb;">18.0</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(g = 10\text{ N/kg}\)
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 260px; max-width: 420px; font-family: system-ui, sans-serif;">
+                            <label for="slider-hidro-q" style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; white-space: nowrap;">
+                                Vazão \(Q\): <span id="val-hidro-q" style="color: #2563eb; font-family: monospace; font-size: 1rem;">20.0</span> \(\text{m}^3/\text{s}\)
+                            </label>
+                            <input type="range" id="slider-hidro-q" min="10" max="40" value="20" step="1" style="flex: 1; accent-color: #2563eb; cursor: pointer;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; min-width: 220px; font-family: system-ui, sans-serif;">
+                            <label for="slider-hidro-h" style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; white-space: nowrap;">
+                                Altura \(h\): <span id="val-hidro-h" style="color: #2563eb; font-family: monospace; font-size: 1rem;">100</span> \(\text{m}\)
+                            </label>
+                            <input type="range" id="slider-hidro-h" min="50" max="150" value="100" step="5" style="flex: 1; accent-color: #2563eb; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    <!-- Controles da Usina Termoelétrica (Oculto por padrão) -->
+                    <div id="ctrl-group-termo" style="display: none; flex-wrap: wrap; gap: 20px; align-items: center; width: 100%; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                        <div style="font-size: 1.02rem; color: #0f172a;">
+                            \(P_{\text{térmica}} = \) <strong id="lbl-termo-pterm">100</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(\eta = \) <strong id="lbl-termo-eta">38</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(P_{\text{elétrica}} = \) <strong id="lbl-termo-pelec">38.0</strong> \(\text{MW}\)
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Combustível:</span>
+                            <button class="fuel-type-btn active" data-fuel="carvao" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Carvão (38%)</button>
+                            <button class="fuel-type-btn" data-fuel="petroleo" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Petróleo (40%)</button>
+                            <button class="fuel-type-btn" data-fuel="gas" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Gás Natural (44%)</button>
+                            <button class="fuel-type-btn" data-fuel="biomassa" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Biomassa (32%)</button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 250px; max-width: 360px; font-family: system-ui, sans-serif;">
+                            <label for="slider-termo-pterm" style="font-size: 0.9rem; font-weight: 700; color: #b91c1c; white-space: nowrap;">
+                                Potência Térmica: <span id="val-termo-pterm" style="color: #b91c1c; font-family: monospace; font-size: 1rem;">100</span> MW
+                            </label>
+                            <input type="range" id="slider-termo-pterm" min="50" max="250" value="100" step="10" style="flex: 1; accent-color: #dc2626; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    <!-- Controles da Usina Nuclear PWR (Oculto por padrão) -->
+                    <div id="ctrl-group-nuclear" style="display: none; flex-wrap: wrap; gap: 20px; align-items: center; width: 100%; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                        <div style="font-size: 1.02rem; color: #0f172a;">
+                            \(P_{\text{fissão}} = \) <strong id="lbl-nuclear-pterm">1000</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(\eta = \) <strong id="lbl-nuclear-eta">33</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(P_{\text{elétrica}} = \) <strong id="lbl-nuclear-pelec">330.0</strong> \(\text{MW}\)
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Hastes de Controle:</span>
+                            <button class="nuc-mode-btn" data-nuc="scram" style="background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">SCRAM (100% Inseridas - 0 MW)</button>
+                            <button class="nuc-mode-btn active" data-nuc="nominal" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Nominal (1000 MW)</button>
+                            <button class="nuc-mode-btn" data-nuc="max" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Máxima (1400 MW)</button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 250px; max-width: 360px; font-family: system-ui, sans-serif;">
+                            <label for="slider-nuclear-pterm" style="font-size: 0.9rem; font-weight: 700; color: #0369a1; white-space: nowrap;">
+                                Potência Térmica: <span id="val-nuclear-pterm" style="color: #0369a1; font-family: monospace; font-size: 1rem;">1000</span> MW
+                            </label>
+                            <input type="range" id="slider-nuclear-pterm" min="0" max="1400" value="1000" step="50" style="flex: 1; accent-color: #0284c7; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    <!-- Controles da Usina Geotérmica (Oculto por padrão) -->
+                    <div id="ctrl-group-geotermo" style="display: none; flex-wrap: wrap; gap: 20px; align-items: center; width: 100%; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                        <div style="font-size: 1.02rem; color: #0f172a;">
+                            \(P_{\text{térmica}} = \) <strong id="lbl-geotermo-pterm">100</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(\eta = \) <strong id="lbl-geotermo-eta">15</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(P_{\text{elétrica}} = \) <strong id="lbl-geotermo-pelec" style="color: #059669;">15.0</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(T_{\text{reservatório}} = \) <strong id="lbl-geotermo-temp">240</strong> \(^\circ\text{C}\)
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Tecnologia:</span>
+                            <button class="geo-mode-btn active" data-geo="flash" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Flash Steam (15%)</button>
+                            <button class="geo-mode-btn" data-geo="dry" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Vapor Seco (20%)</button>
+                            <button class="geo-mode-btn" data-geo="binary" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Ciclo Binário (10%)</button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 250px; max-width: 360px; font-family: system-ui, sans-serif;">
+                            <label for="slider-geotermo-pterm" style="font-size: 0.9rem; font-weight: 700; color: #059669; white-space: nowrap;">
+                                Potência Térmica: <span id="val-geotermo-pterm" style="color: #059669; font-family: monospace; font-size: 1rem;">100</span> MW
+                            </label>
+                            <input type="range" id="slider-geotermo-pterm" min="40" max="160" value="100" step="10" style="flex: 1; accent-color: #059669; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    <!-- Controles da Usina Eólica (Oculto por padrão) -->
+                    <div id="ctrl-group-eolica" style="display: none; flex-wrap: wrap; gap: 20px; align-items: center; width: 100%; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                        <div style="font-size: 1.02rem; color: #0f172a;">
+                            \(v_{\text{vento}} = \) <strong id="lbl-eolica-vel">11.0</strong> \(\text{m/s}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(C_p = \) <strong id="lbl-eolica-cp">45</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(P_{\text{elétrica}} = \) <strong id="lbl-eolica-pelec" style="color: #0284c7;">2.5</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            <span style="font-size: 0.95rem; color: #475569;">Casas: <strong id="lbl-eolica-casas" style="color: #16a34a;">~3.300</strong></span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Regime de Vento:</span>
+                            <button class="eolica-mode-btn" data-vel="6" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Brisa (6 m/s)</button>
+                            <button class="eolica-mode-btn active" data-vel="11" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Nominal (11 m/s)</button>
+                            <button class="eolica-mode-btn" data-vel="16" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Vento Forte (16 m/s)</button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 250px; max-width: 360px; font-family: system-ui, sans-serif;">
+                            <label for="slider-eolica-vel" style="font-size: 0.9rem; font-weight: 700; color: #0284c7; white-space: nowrap;">
+                                Velocidade do Vento: <span id="val-eolica-vel" style="color: #0284c7; font-family: monospace; font-size: 1rem;">11.0</span> m/s
+                            </label>
+                            <input type="range" id="slider-eolica-vel" min="0" max="22" value="11" step="0.5" style="flex: 1; accent-color: #0284c7; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    <!-- Controles da Usina Heliotérmica (Oculto por padrão) -->
+                    <div id="ctrl-group-helio" style="display: none; flex-wrap: wrap; gap: 20px; align-items: center; width: 100%; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                        <div style="font-size: 1.02rem; color: #0f172a;">
+                            \(DNI = \) <strong id="lbl-helio-dni">950</strong> \(\text{W/m}^2\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(T_{\text{sais}} = \) <strong id="lbl-helio-tsais" style="color: #ea580c;">565</strong>\(^\circ\text{C}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            \(P_{\text{elétrica}} = \) <strong id="lbl-helio-pelec" style="color: #d97706;">50.0</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                            <span style="font-size: 0.95rem; color: #475569;">Tanque Sais: <strong id="lbl-helio-storage" style="color: #059669;">8.5 h (85%)</strong></span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-family: system-ui, sans-serif;">
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Condição Solar:</span>
+                            <button class="helio-mode-btn active" data-dni="950" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Sol Pleno (950 W/m²)</button>
+                            <button class="helio-mode-btn" data-dni="450" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Nublado (450 W/m²)</button>
+                            <button class="helio-mode-btn" data-dni="0" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Noite (0 W/m² - Tanque Ativo)</button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 250px; max-width: 360px; font-family: system-ui, sans-serif;">
+                            <label for="slider-helio-dni" style="font-size: 0.9rem; font-weight: 700; color: #d97706; white-space: nowrap;">
+                                Radiação Direta (DNI): <span id="val-helio-dni" style="color: #d97706; font-family: monospace; font-size: 1rem;">950</span> W/m²
+                            </label>
+                            <input type="range" id="slider-helio-dni" min="0" max="1100" value="950" step="25" style="flex: 1; accent-color: #d97706; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Palco Editorial Branco Estilo Chiong Lab (Alta Resolução) -->
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                    <canvas id="canvas-energia-sim" style="width: 100%; height: 380px; display: block; cursor: pointer;"></canvas>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 7: QUESTIONÁRIO AVALIADO POR IA          -->
+            <!-- ============================================== -->
+            <!-- (oculto temporariamente para publicação)
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                7. Exercícios Formativos & Avaliação Conceitual por IA
+            </h2>
+
+            <p>
+                Responda com suas próprias palavras às questões conceituais abaixo. Ao submeter suas respostas, o <strong>Agente de Inteligência Artificial</strong> analisará seu domínio dos conceitos e fornecerá um parecer diagnóstico imediato:
+            </p>
+
+            <div class="quiz-container" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; margin: 1.5rem 0;">
+                <div class="question" style="margin-bottom: 20px;">
+                    <p style="font-weight: bold; color: #1e293b; margin-bottom: 8px;">
+                        Questão 1 (Conceito e Unidades de Medida):
+                    </p>
+                    <p style="font-size: 0.95rem; color: #475569; margin-bottom: 8px;">
+                        Explique o que é Energia sob o ponto de vista da Física e cite as três principais unidades de medida utilizadas para quantificá-la (no Sistema Internacional, na Termologia/Nutrição e nas contas de consumo elétrico), indicando qual é a unidade oficial do SI.
+                    </p>
+                    <textarea id="q1_e_m1_ans" rows="4" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box;" placeholder="Descreva o conceito de energia e cite o Joule (SI), a caloria e o quilowatt-hora..."></textarea>
+                </div>
+
+                <div class="question" style="margin-bottom: 20px;">
+                    <p style="font-weight: bold; color: #1e293b; margin-bottom: 8px;">
+                        Questão 2 (Princípio da Conservação e a Lâmpada de 100 J):
+                    </p>
+                    <p style="font-size: 0.95rem; color: #475569; margin-bottom: 8px;">
+                        Considere uma lâmpada elétrica que consome 100 J de energia elétrica da rede. Explique o Princípio da Conservação da Energia aplicando-o a essa situação e diferencie o destino dessa energia em uma lâmpada incandescente antiga (que esquenta muito) e em uma lâmpada LED moderna.
+                    </p>
+                    <textarea id="q2_e_m1_ans" rows="4" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box;" placeholder="Explique a conservação da energia na transformação elétrica em luz e calor, comparando o rendimento da lâmpada incandescente e da lâmpada LED..."></textarea>
+                </div>
+
+                <div class="question" style="margin-bottom: 20px;">
+                    <p style="font-weight: bold; color: #1e293b; margin-bottom: 8px;">
+                        Questão 3 (Cadeia de Transformações na Usina Hidrelétrica):
+                    </p>
+                    <p style="font-size: 0.95rem; color: #475569; margin-bottom: 8px;">
+                        Identifique a sequência de transformações de energia que ocorrem no funcionamento de uma usina hidrelétrica, desde a água represada até a eletricidade chegar às nossas casas, destacando as formas de energia presentes em cada etapa.
+                    </p>
+                    <textarea id="q3_e_m1_ans" rows="4" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box;" placeholder="Descreva as formas de energia na represa, na descida da água, nas pás da turbina e nos geradores..."></textarea>
+                </div>
+
+                <button class="quiz-btn btn btn-primary" style="padding: 10px 24px; font-weight: bold; font-size: 1rem; cursor: pointer;">
+                    Salvar / Atualizar Respostas
+                </button>
+                <p id="msg_energia_m1" class="status-msg" style="display: none; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 0.95rem; line-height: 1.5;"></p>
+            </div>
+            -->
+
+        </section>
+    </div>
+
+    <!-- Navegação de Módulos (Anterior / Início / Próximo) -->
+    <div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+        <div id="module-navigation"></div>
+    </div>
+</div>
+
+<script src="../js/components.js?v=8"></script>
+<script src="../js/simuladores/energia/1_tipos_energia.js?v=28"></script>
+<script type="module" src="../js/avaliador_ia.js"></script>
+<script src="../js/questionarios.js?v=5"></script>
+
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 6: Forças de Atrito (Estático e Cinético) | InteraLab</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    <style>
+        .sim-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            margin: 2.5rem 0 !important;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .mat-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .mat-btn {
+            padding: 9px 18px;
+            background: #0f172a;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .mat-btn:hover {
+            background: #1e293b;
+            color: white;
+            border-color: #475569;
+        }
+        .mat-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+        }
+
+        .sim-duplo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        @media (max-width: 850px) {
+            .sim-duplo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hud-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .hud-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .hud-card span {
+            display: block;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .hud-card strong {
+            font-size: 1.3rem;
+            color: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="modulo-container">
+    <div class="container">
+        <section class="active">
+            <h1 class="main-title">Módulo 6: Forças de Atrito (Estático e Cinético)</h1>
+            
+            <p style="font-size: 1.1rem; color: #475569; margin-bottom: 1.5rem;">
+                Neste módulo, estudaremos as forças que surgem no contato entre sólidos quando há escorregamento ou tendência de escorregamento. Baseado na abordagem consagrada do livro <em>Tópicos de Física Vol. 1</em>, analisaremos o comportamento do <strong>Atrito Estático</strong>, a <strong>Força de Destacamento</strong> e o <strong>Atrito Cinético</strong>.
+            </p>
+
+            <!-- Card de Download do Material de Apoio Imprimível -->
+            <div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 1.5px solid #93c5fd; border-radius: 10px; padding: 14px 20px; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.04);">
+                <div style="flex: 1; min-width: 260px;">
+                    <strong style="color: #1e3a8a; font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
+                        📄 Material de Apoio Imprimível para Estudantes (.DOCX):
+                    </strong>
+                    <p style="margin: 4px 0 0 0; color: #334155; font-size: 0.9rem; line-height: 1.5;">
+                        Apostila formatada para impressão A4 com cabeçalho escolar oficial, resumo teórico completo, gráficos vetoriais em alta resolução, exemplos resolvidos passo a passo e lista de exercícios pautada.
+                    </p>
+                </div>
+                <a href="./Modulo_6_Forca_de_Atrito_InteraLab.docx" download class="mat-btn" style="background: #2563eb; color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(37,99,235,0.3); display: inline-flex; align-items: center; gap: 8px;">
+                    📥 Baixar Documento (.docx)
+                </a>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 1: INTRODUÇÃO E ORIGEM DO ATRITO         -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem;">
+                1. O Papel Dual e a Origem do Atrito
+            </h2>
+
+            <p>
+                O atrito é um fenômeno de enorme importância em nossa vida diária. Se, por um lado, ele apresenta um caráter útil, por outro, revela um caráter indesejável:
+            </p>
+            <ul style="margin-left: 2rem; margin-bottom: 1.5rem; line-height: 1.8; color: #334155;">
+                <li><strong>Caráter Útil:</strong> Sem o atrito, seria impossível caminhar sobre o solo ou frear um carro no asfalto. Um lápis não conseguiria escrever no papel, pregos não fixariam quadros na parede e as cordas de um violino não emitiriam som ao serem tocadas pelo arco.</li>
+                <li><strong>Caráter Indesejável:</strong> O atrito atua como um agente dissipador de energia nobre, convertendo energia cinética em energia térmica (calor) e provocando desgaste mecânico nas peças de máquinas e motores.</li>
+            </ul>
+
+            <div class="story-box" style="border-left-color: #3b82f6; background-color: #eff6ff; margin: 25px 0;">
+                <h4 style="color: #1d4ed8; margin-top: 0;">Origem Microscópica do Atrito:</h4>
+                <p style="margin-bottom: 15px; color: #1e293b; line-height: 1.6;">
+                    Uma superfície qualquer, por mais polida que pareça a olho nu, sempre apresenta irregularidades: saliências e reentrâncias microscópicas (<strong>asperezas</strong>). Quando dois corpos são comprimidos mutuamente, as cristas dessas saliências se tocam e geram forças de adesão de <strong>origem eletromagnética</strong> entre os átomos das regiões de contato efetivo.
+                </p>
+
+                <!-- Ilustração Esquemática das Microrrugosidades e Lupa de Aumento -->
+                <div style="text-align: center; margin: 15px 0;">
+                    <img src="../imagens/origem_atrito_microscopico.svg?v=2" alt="Origem microscópica da força de atrito e asperezas" style="max-width: 100%; width: 580px; height: auto; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px rgba(0,0,0,0.05); background: #ffffff; display: block; margin: 0 auto;">
+                    <p style="font-size: 0.85rem; color: #475569; margin-top: 8px; margin-bottom: 0;">
+                        <strong>Figura 1:</strong> Esquema das asperezas microscópicas entre o bloco e a superfície de apoio. As superfícies tocam-se apenas nas cristas de suas rugosidades, onde ocorrem microadesões eletromagnéticas.
+                    </p>
+                </div>
+            </div>
+
+            <div class="summary-box" style="border-left-color: #f59e0b; background-color: #fffbeb; margin: 20px 0;">
+                <h4 style="color: #d97706; margin-top: 0;">Regra de Ouro do Sentido do Atrito:</h4>
+                <p style="margin: 0; color: #1e293b; line-height: 1.6;">
+                    A força de atrito <strong>sempre atua paralelamente à superfície de contato e no sentido de se opor ao escorregamento relativo (ou à tendência de escorregamento)</strong> entre os corpos.
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 2: ATRITO ESTÁTICO E DESTAQUE            -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 3rem;">
+                2. O Atrito Estático e a Força de Destacamento
+            </h2>
+
+            <p>
+                Imagine um bloco em repouso sobre uma mesa horizontal. Se nenhuma força horizontal for aplicada nele (\(F = 0\)), <strong>não há atrito</strong> (\(F_{at} = 0\)). O atrito só surge quando há solicitação de escorregamento!
+            </p>
+            <p>
+                Se empurrarmos o bloco para a direita com uma força de \(10\text{ N}\) e ele continuar parado, a mesa responde instantaneamente com uma <strong>Força de Atrito Estático (\(F_{at\_e}\))</strong> de exatamente \(10\text{ N}\) para a esquerda. Se aumentarmos para \(20\text{ N}\) e ele não sair do lugar, o atrito sobe para \(20\text{ N}\).
+            </p>
+            <p style="font-weight: 600; color: #1e3a8a;">
+                Enquanto o corpo permanecer em repouso: \(F_{at\_e} = F\)
+            </p>
+
+            <h3 style="margin-top: 2rem; color: #334155;">A Força de Destaque (Atrito Estático Máximo)</h3>
+            <p>
+                O atrito estático não pode crescer indefinidamente. Ele possui um limite máximo, chamado de <strong>Força de Atrito de Destacamento (\(F_{at\_d}\))</strong>. Quando a força externa atinge esse valor, o bloco entra em <strong>iminência de movimento</strong>:
+            </p>
+
+            <div class="summary-box" style="border-left-color: #2563eb; background-color: #eff6ff; margin: 1.5rem 0;">
+                <h3 style="color: #1e40af; margin-top: 0;">Fórmula do Atrito de Destacamento</h3>
+                <div style="font-size: 1.4rem; color: #1d4ed8; margin: 12px 0; text-align: center; font-weight: bold;">
+                    \(F_{at\_d} = \mu_e \cdot N\)
+                </div>
+                <ul style="margin-left: 1.5rem; color: #1e293b; line-height: 1.7; font-size: 0.95rem;">
+                    <li><strong>\(F_{at\_d}\):</strong> Força de atrito estático máxima (destaque), em Newtons (\(N\));</li>
+                    <li><strong>\(\mu_e\):</strong> Coeficiente de atrito estático (adimensional, depende dos materiais e do polimento);</li>
+                    <li><strong>\(N\):</strong> Força normal de compressão entre as superfícies (\(N = m \cdot g\) em solo plano).</li>
+                </ul>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 3: ATRITO CINÉTICO OU DINÂMICO           -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 3rem;">
+                3. O Atrito Cinético (ou Dinâmico)
+            </h2>
+
+            <p>
+                Se a força externa \(F\) superar ligeiramente a força de destaque (\(F > F_{at\_d}\)), o bloco se desencaixa das rugosidades e <strong>entra em movimento de escorregamento</strong>.
+            </p>
+            <p>
+                Uma vez em movimento, o atrito passa a ser denominado <strong>Atrito Cinético (\(F_{at\_c}\))</strong>. Ele permanece praticamente constante durante o deslocamento e é calculado por:
+            </p>
+
+            <div class="summary-box" style="border-left-color: #10b981; background-color: #ecfdf5; margin: 1.5rem 0;">
+                <h3 style="color: #065f46; margin-top: 0;">Fórmula do Atrito Cinético</h3>
+                <div style="font-size: 1.4rem; color: #047857; margin: 12px 0; text-align: center; font-weight: bold;">
+                    \(F_{at\_c} = \mu_c \cdot N\)
+                </div>
+                <p style="color: #065f46; margin-bottom: 0; font-size: 0.95rem;">
+                    Onde <strong>\(\mu_c\)</strong> é o coeficiente de atrito cinético (ou dinâmico).
+                </p>
+            </div>
+
+            <div class="story-box" style="border-left-color: #ef4444; background-color: #fee2e2; margin: 20px 0;">
+                <h4 style="color: #b91c1c; margin-top: 0;">Por que \(\mu_c < \mu_e\) na Natureza?</h4>
+                <p style="margin: 0; color: #1e293b; line-height: 1.6;">
+                    Como as duas superfícies estão se movimentando rapidamente uma sobre a outra, as microrrugosidades não têm tempo suficiente para se "encaixar" e formar tantas ligações de adesão quanto formavam no repouso. Por isso, <strong>o coeficiente cinético é sempre menor que o estático (\(\mu_c < \mu_e\))</strong>. Isso explica por que é sempre muito mais pesado tirar um guarda-roupa do repouso do que mantê-lo deslizando!
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 4: SIMULADOR INTERATIVO                  -->
+            <!-- ============================================== -->
+            <div class="sim-container" style="background: #1e293b; margin: 2.5rem 0; border: 1px solid #334155; width: 100%; max-width: 100%; box-sizing: border-box;">
+                <h3 style="color: #38bdf8; margin-bottom: 5px;">Simulador do Bloco e Gráfico Dinâmico \(F_{at} \times F\)</h3>
+                <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 15px;">
+                    Arraste o controle de Força Aplicada (\(F\)). Veja a força de atrito crescer na mesma proporção no gráfico, atingir o pico de destacamento e cair para o patamar cinético quando o bloco escorrega!
+                </p>
+
+                <!-- Seletores de Materiais -->
+                <div class="mat-tabs">
+                    <button class="mat-btn active" data-mat="madeira_concreto">🪵 Madeira / Concreto (µe = 0,50 | µc = 0,40)</button>
+                    <button class="mat-btn" data-mat="borracha_asfalto">🚗 Borracha / Asfalto (µe = 0,80 | µc = 0,60)</button>
+                    <button class="mat-btn" data-mat="aco_gelo">⛸️ Aço / Gelo (µe = 0,10 | µc = 0,05)</button>
+                </div>
+
+                <!-- Grid com os dois Canvas: Bloco + Gráfico -->
+                <div class="sim-duplo-grid">
+                    <div>
+                        <div style="font-size: 0.85rem; color: #94a3b8; font-weight: bold; margin-bottom: 6px; text-transform: uppercase;">
+                            🔬 Movimento do Bloco & Vetores de Força
+                        </div>
+                        <canvas id="canvas-atrito-sim" style="width: 100%; height: 260px; background: #0f172a; border-radius: 6px; display: block;"></canvas>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: #94a3b8; font-weight: bold; margin-bottom: 6px; text-transform: uppercase;">
+                            📈 Gráfico Teórico do Atrito: \(F_{at} \times F\)
+                        </div>
+                        <canvas id="canvas-atrito-grafico" style="width: 100%; height: 260px; background: #0f172a; border-radius: 6px; display: block;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Controles Deslizantes -->
+                <div style="margin-top: 15px; display: flex; justify-content: center; gap: 20px; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="color: #e2e8f0; font-weight: bold; font-size: 0.95rem;">Força Aplicada (\(F\)):</label>
+                        <input type="range" id="slider-forca-atrito" min="0" max="100" value="0" step="1" style="width: 170px; cursor: pointer;">
+                        <span id="val-forca-atrito" style="font-weight: bold; color: #38bdf8; font-size: 1.1rem; width: 65px; text-align: left;">0.0 N</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="color: #e2e8f0; font-weight: bold; font-size: 0.95rem;">Massa do Bloco (\(m\)):</label>
+                        <input type="range" id="slider-massa-atrito" min="5" max="20" value="10" step="1" style="width: 130px; cursor: pointer;">
+                        <span id="val-massa-atrito" style="font-weight: bold; color: #facc15; font-size: 1.1rem; width: 55px; text-align: left;">10 kg</span>
+                    </div>
+                    <button id="btn-reset-posicao" class="mat-btn" style="padding: 7px 14px; margin-bottom: 0;">
+                        🔄 Reiniciar Pista (0 m)
+                    </button>
+                </div>
+
+                <!-- HUD com Leituras Numéricas -->
+                <div class="hud-grid" style="margin-top: 15px;">
+                    <div class="hud-card">
+                        <span>Força Normal (N)</span>
+                        <strong id="hud-atrito-normal" style="color: #10b981;">100.0 N</strong>
+                    </div>
+                    <div class="hud-card">
+                        <span>Atrito de Destaque (\(F_{at\_d}\))</span>
+                        <strong id="hud-atrito-fat-max" style="color: #f59e0b;">50.0 N</strong>
+                    </div>
+                    <div class="hud-card">
+                        <span>Atrito Cinético (\(F_{at\_c}\))</span>
+                        <strong id="hud-atrito-fat-cin" style="color: #38bdf8;">40.0 N</strong>
+                    </div>
+                    <div class="hud-card" style="border-color: #38bdf8;">
+                        <span>Atrito Atual no Bloco</span>
+                        <strong id="hud-atrito-fat-atual" style="color: #facc15;">0.0 N</strong>
+                    </div>
+                </div>
+
+                <!-- Estado Físico em Tempo Real -->
+                <div id="hud-atrito-estado" style="text-align: center; font-size: 1.1rem; font-weight: bold; margin-top: 10px;">
+                    <span style="color: #10b981;">🟢 Em Repouso (Atrito Estático: F_at = F)</span>
+                </div>
+
+                <div id="atrito-obs-didatica" style="margin-top: 15px; padding: 12px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 6px; font-size: 0.9rem; color: #cbd5e1; text-align: left;">
+                    💡 <strong>Atrito Estático em Ação:</strong> A força aplicada é de <strong>0 N</strong>. Não há tendência de escorregamento, logo o atrito é nulo.
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 5: APLICAÇÕES PRÁTICAS DO LIVRO          -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 3.5rem;">
+                5. Aplicações Práticas do Tópicos de Física
+            </h2>
+
+            <!-- Aplicação 1: Freios ABS -->
+            <div class="story-box" style="border-left-color: #ef4444; background-color: #fee2e2; margin: 2rem 0;">
+                <h3 style="color: #b91c1c; margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                    🚗 Por que os Freios ABS Salvam Vidas?
+                </h3>
+                <p style="color: #1e293b; line-height: 1.7; margin-bottom: 10px; font-size: 0.95rem;">
+                    Diante de um perigo iminente, muitos motoristas pisam no freio com força máxima, travando as rodas. Quando a roda trava e o carro derrapa no asfalto, o atrito que atua é o <strong>Atrito Cinético</strong>.
+                </p>
+                <p style="color: #1e293b; line-height: 1.7; margin-bottom: 10px; font-size: 0.95rem;">
+                    Como vimos, o atrito cinético é <em>menor</em> que o atrito de destaque (\(F_{at\_c} < F_{at\_d}\)). Portanto, um carro deslizando com rodas travadas <strong>demora mais metros para parar</strong> e perde o controle da direção!
+                </p>
+                <p style="color: #991b1b; font-weight: bold; margin-bottom: 0; font-size: 0.95rem;">
+                    O sistema ABS (<em>Anti-lock Braking System</em>) modula a pressão do freio dezenas de vezes por segundo para <strong>não deixar as rodas travarem</strong>, mantendo os pneus no limiar do escorregamento (operando com o <strong>atrito estático máximo</strong>). O resultado é uma frenagem muito mais curta e segura!
+                </p>
+            </div>
+
+            <!-- Aplicação 2: O Atrito ao Caminhar -->
+            <div class="summary-box" style="border-left-color: #2563eb; background-color: #eff6ff; margin: 2rem 0;">
+                <h3 style="color: #1e40af; margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                    🚶 Como Nós Caminhamos? (O Atrito Empurra para Frente!)
+                </h3>
+                <p style="color: #1e293b; line-height: 1.7; margin-bottom: 10px; font-size: 0.95rem;">
+                    Outra pergunta clássica de vestibulares: <em>ao caminhar, a força de atrito que o chão exerce no nosso pé aponta para a frente ou para trás?</em>
+                </p>
+                <p style="color: #1e293b; line-height: 1.7; margin-bottom: 0; font-size: 0.95rem;">
+                    Para dar um passo, nosso pé <strong>empurra o chão para trás</strong> (tendência de escorregar para trás). Pela 3ª Lei de Newton (Ação e Reação), o chão reage empurrando nosso pé <strong>para a frente</strong>! É exatamente essa força de atrito estático orientada no sentido do movimento que nos projeta e permite a caminhada.
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- QUESTIONÁRIO DO MÓDULO 6 AVALIADO POR IA       -->
+            <!-- ============================================== -->
+            <!-- (oculto temporariamente para publicação)
+            <div class="quiz-container" style="margin-top: 3rem;">
+                <h3>Questionário 6 (Forças de Atrito)</h3>
+
+                <div class="question">
+                    <p><strong>Questão 1:</strong> Por que precisamos aplicar uma força consideravelmente maior para iniciar o movimento de um armário pesado sobre o chão do que para mantê-lo deslizando em velocidade constante? Justifique fisicamente relacionando os coeficientes de atrito estático (\(\mu_e\)) e cinético (\(\mu_c\)).</p>
+                    <textarea id="q1_d_m6_ans" rows="3"></textarea>
+                </div>
+
+                <div class="question">
+                    <p><strong>Questão 2:</strong> Um bloco de madeira com massa de \(10\text{ kg}\) repousa sobre uma mesa plana e horizontal (\(g = 10\text{ m/s}^2\)). O coeficiente de atrito estático entre o bloco e a mesa é \(\mu_e = 0{,}50\) e o cinético é \(\mu_c = 0{,}40\). Uma pessoa puxa o bloco horizontalmente com uma força de \(20\text{ N}\). O bloco se moverá? Qual é a intensidade da força de atrito exercida pela mesa sobre o bloco nessa situação? Justifique.</p>
+                    <textarea id="q2_d_m6_ans" rows="3"></textarea>
+                </div>
+
+                <div class="question">
+                    <p><strong>Questão 3:</strong> Com base na diferença entre a força de atrito de destaque (estático máximo) e o atrito cinético, explique por que os automóveis modernos com freios ABS conseguem parar em distâncias menores do que automóveis cujas rodas travam e derrapam no asfalto.</p>
+                    <textarea id="q3_d_m6_ans" rows="3"></textarea>
+                </div>
+
+                <button class="quiz-btn">Salvar Respostas do Questionário</button>
+                <p id="msg_din_m6" class="status-msg" style="display: none; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 0.95rem; line-height: 1.5;"></p>
+            </div>
+            -->
+
+        </section>
+    </div>
+
+    <!-- Navegação de Módulos (Anterior / Início / Próximo) -->
+    <div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+        <div id="module-navigation"></div>
+    </div>
+</div>
+
+<script src="../js/components.js?v=6"></script>
+<script src="../js/simuladores/dinamica/6_atrito.js?v=2"></script>
+<script type="module" src="../js/avaliador_ia.js"></script>
+<script src="../js/questionarios.js?v=4"></script>
+
+</body>
+</html>

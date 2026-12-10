@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1 - Dinâmica | InteraLab</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="modulo-container">
+    <div class="container">
+        <section id="modulo1" class="active">
+            <h1 class="main-title">1. Introdução à Dinâmica e Força Resultante</h1>
+            
+            <p>A <strong>Dinâmica</strong> é a parte da Mecânica que estuda os movimentos, considerando os fatores que os produzem e modificam. Na Cinemática, aprendemos a calcular a velocidade e a aceleração de um corpo, mas não nos preocupamos com <i>quem causou</i> aquele movimento. É aqui que entra o conceito fundamental da dinâmica: a <strong>Força</strong>.</p>
+            
+            <div class="story-box" style="border-left-color: #ef4444; background-color: #fee2e2;">
+                <h3 style="color: #b91c1c;">O Efeito Dinâmico de uma Força</h3>
+                
+                <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <p>Imagine os <i>dragsters</i>, veículos de corrida desenhados para atingir 500 km/h em apenas 8 segundos! Eles sofrem uma aceleração elevadíssima (muito maior do que a de um carro comum). Para que isso aconteça, é necessária uma <strong>força propulsora externa gigantesca</strong>. Somente sob a ação de uma força é que uma partícula pode ser acelerada.</p>
+                        <p>Diz-se, então, que: <strong>Força é o agente físico cujo efeito dinâmico é a aceleração.</strong></p>
+                    </div>
+                    <div style="flex-shrink: 0; text-align: center;">
+                        <img src="../imagens/dragster.png" alt="Veículo Dragster acelerando com fogo" style="max-width: 250px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2.5rem;">2. O Conceito de Força Resultante</h3>
+            <p>Na prática, um corpo quase nunca está sujeito a apenas uma única força. Imagine um bloco pesado apoiado sobre uma mesa lisa (sem atrito). Duas pessoas começam a puxá-lo através de cordas, uma para a direita (força <strong>F<sub>A</sub></strong>) e a outra para a esquerda (força <strong>F<sub>B</sub></strong>).</p>
+            
+            <ul style="margin-left: 2rem; margin-bottom: 1.5rem; line-height: 1.8;">
+                <li>Se a força de A for maior que a de B (<strong>F<sub>A</sub> > F<sub>B</sub></strong>), o bloco irá acelerar para a <strong>direita</strong>.</li>
+                <li>Se a força de A for menor que a de B (<strong>F<sub>A</sub> < F<sub>B</sub></strong>), o bloco irá acelerar para a <strong>esquerda</strong>.</li>
+                <li>Se ambos puxarem com a mesma força (<strong>F<sub>A</sub> = F<sub>B</sub></strong>), a força total será nula e o bloco <strong>não terá aceleração</strong> (ficará parado ou em movimento constante).</li>
+            </ul>
+
+            <p>A <strong>Força Resultante (F<sub>R</sub>)</strong> equivale a uma força única que, atuando sozinha, imprime ao bloco exatamente a mesma aceleração que F<sub>A</sub> e F<sub>B</sub> imprimiriam se agissem em conjunto. É a <strong>soma vetorial</strong> de todas as forças aplicadas!</p>
+
+            <div class="summary-box" style="border-left-color: #f59e0b; background-color: #fffbeb;">
+                <h3 style="color: #d97706;">Nota Importante:</h3>
+                <p>A força resultante <strong>não é uma força a mais</strong> a agir na partícula; ela é apenas o resultado matemático de uma adição de vetores!</p>
+            </div>
+
+            <!-- SIMULADOR DO CABO DE GUERRA -->
+            <div class="sim-container" style="background: #1e293b; margin-top: 3rem;">
+                <h3 style="color: #fcd34d;">Simulador 1: Cabo de Guerra (Força Resultante)</h3>
+                <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 20px;">Ajuste a força aplicada pela pessoa A (Direita) e pela pessoa B (Esquerda). Observe como os vetores se somam e definem para onde o bloco irá acelerar.</p>
+                
+                <canvas id="canvasResultante" width="500" height="200" style="background: #0f172a; border-radius: 8px; border: 1px solid #334155; display: block; margin: 0 auto; width: 100%; max-width: 500px;"></canvas>
+                
+                <div style="text-align: center; margin-top: 15px; font-size: 1.2rem; font-weight: bold;" id="text-fr">
+                    <span style="color:#10b981">F<sub>R</sub> = 0 N (Nula)</span>
+                </div>
+
+                <div class="controls" style="display: flex; justify-content: space-around; flex-wrap: wrap; margin-top: 20px; gap: 20px;">
+                    <div class="control-group" style="background: rgba(59, 130, 246, 0.1); padding: 10px; border-radius: 8px; border: 1px solid #3b82f6;">
+                        <label style="color: #60a5fa;">Força B (Esquerda): <strong id="val-fb" style="color: #3b82f6;">0</strong> N</label>
+                        <input type="range" id="range-fb" min="0" max="50" value="0" oninput="updateForces()">
+                    </div>
+                    
+                    <div class="control-group" style="background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 8px; border: 1px solid #ef4444;">
+                        <label style="color: #f87171;">Força A (Direita): <strong id="val-fa" style="color: #ef4444;">0</strong> N</label>
+                        <input type="range" id="range-fa" min="0" max="50" value="0" oninput="updateForces()">
+                    </div>
+                </div>
+
+                <div class="action-buttons" style="margin-top: 20px; text-align: center;">
+                    <button onclick="startSimResultante()" style="background: #10b981;">▶ Iniciar Disputa</button>
+                    <button class="reset" onclick="resetSimResultante()" style="background: #64748b;">↻ Voltar ao Centro</button>
+                </div>
+            </div>
+            <!-- FIM DO SIMULADOR -->
+
+            
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444" /></marker>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6" /></marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" /></marker>
+  </defs>
+</svg>
+
+            <h3 style="margin-top: 3rem;">3. Como Calcular a Força Resultante (Soma de Vetores)</h3>
+            <p>Como a Força é uma grandeza vetorial (possui módulo, direção e sentido), não podemos simplesmente somar os valores como se fossem números comuns. Precisamos respeitar a geometria. Vamos ver os principais casos:</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+                <div style="background: white; padding: 20px; border-radius: 8px; border-left: 5px solid #8b5cf6; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <h4 style="color: #5b21b6; margin-bottom: 10px;">A) Mesma Direção e Mesmo Sentido (Soma)</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px;">
+                        <!-- Lado Esquerdo: Texto, Eq e P5 Soma -->
+                        <div style="flex: 1; min-width: 250px;">
+                            <p>Quando duas ou mais forças "ajudam" uma à outra (por exemplo, duas pessoas empurrando um carro juntas para a frente). A força resultante é simplesmente a soma dos valores.</p>
+                            <div style="text-align: center; font-size: 1.2rem; margin: 10px 0;">
+                        $$ F_R = F_1 + F_2 $$
+                    </div>
+                            <div id="p5-soma" style="text-align: center; background: #f8fafc; padding: 10px; border-radius: 8px; overflow: hidden; height: 180px;"></div>
+                        </div>
+                        
+                        <!-- Lado Direito: Novo Mini Simulador Fn -->
+                        <div style="flex: 1; min-width: 300px; background: #f1f5f9; border-radius: 8px; padding: 15px; border: 1px solid #cbd5e1;">
+                            <h5 style="color: #334155; margin-bottom: 10px; text-align: center;">Mini Simulador: Várias Forças</h5>
+                            <div id="mini-sim-fn" style="width: 100%; height: 120px; background: #0f172a; border-radius: 6px; overflow: hidden; position: relative;"></div>
+                            
+                            <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₁ (N):</label>
+                                    <input type="range" id="mini-f1" min="0" max="50" value="10" style="width: 60%;">
+                                    <span id="val-mini-f1" style="font-weight: bold; width: 30px; text-align: right;">10</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₂ (N):</label>
+                                    <input type="range" id="mini-f2" min="0" max="50" value="15" style="width: 60%;">
+                                    <span id="val-mini-f2" style="font-weight: bold; width: 30px; text-align: right;">15</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₃ (N):</label>
+                                    <input type="range" id="mini-f3" min="0" max="50" value="5" style="width: 60%;">
+                                    <span id="val-mini-f3" style="font-weight: bold; width: 30px; text-align: right;">5</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; text-align: center; font-weight: bold; color: #10b981; font-size: 1.1rem;" id="mini-result">
+                                F_R = 30 N
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div style="background: white; padding: 20px; border-radius: 8px; border-left: 5px solid #8b5cf6; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <h4 style="color: #5b21b6; margin-bottom: 10px;">B) Mesma Direção e Sentidos Opostos (Subtração)</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px;">
+                        <!-- Lado Esquerdo: Texto, Eq e P5 Subtração -->
+                        <div style="flex: 1; min-width: 250px;">
+                            <p>É o caso do nosso simulador do "Cabo de Guerra". As forças estão na mesma linha (direção), mas apontam para lados opostos. A força resultante será a subtração da maior pela menor, apontando para o lado do vencedor.</p>
+                            <div style="text-align: center; font-size: 1.2rem; margin: 10px 0;">
+                        $$ F_R = |F_1 - F_2| $$
+                    </div>
+                            <div id="p5-subtracao" style="text-align: center; background: #f8fafc; padding: 10px; border-radius: 8px; overflow: hidden; height: 180px;"></div>
+                        </div>
+                        
+                        <!-- Lado Direito: Novo Mini Simulador Subtração -->
+                        <div style="flex: 1; min-width: 300px; background: #f1f5f9; border-radius: 8px; padding: 15px; border: 1px solid #cbd5e1;">
+                            <h5 style="color: #334155; margin-bottom: 10px; text-align: center;">Mini Simulador: Subtração</h5>
+                            <div id="mini-sim-sub" style="width: 100%; height: 120px; background: #0f172a; border-radius: 6px; overflow: hidden; position: relative;"></div>
+                            
+                            <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₁ (Direita):</label>
+                                    <input type="range" id="mini-sub-f1" min="0" max="50" value="30" style="width: 55%;">
+                                    <span id="val-mini-sub-f1" style="font-weight: bold; width: 35px; text-align: right;">30</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₂ (Esquerda):</label>
+                                    <input type="range" id="mini-sub-f2" min="0" max="50" value="10" style="width: 55%;">
+                                    <span id="val-mini-sub-f2" style="font-weight: bold; width: 35px; text-align: right;">10</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; text-align: center; font-weight: bold; color: #10b981; font-size: 1.1rem;" id="mini-result-sub">
+                                F_R = 20 N (Direita)
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div style="background: white; padding: 20px; border-radius: 8px; border-left: 5px solid #8b5cf6; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <h4 style="color: #5b21b6; margin-bottom: 10px;">C) Forças Perpendiculares (Ângulo de 90°)</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px;">
+                        <!-- Lado Esquerdo -->
+                        <div style="flex: 1; min-width: 250px;">
+                            <p>Se uma pessoa empurra um bloco para o Leste e a outra empurra para o Norte, as forças formam um ângulo reto. A força resultante cortará a diagonal. Para descobrir o seu valor, usamos o <strong>Teorema de Pitágoras</strong>!</p>
+                            <div style="text-align: center; font-size: 1.2rem; margin: 10px 0;">
+                        $$ F_R^2 = F_1^2 + F_2^2 $$
+                    </div>
+                            <div id="p5-perpendicular" style="text-align: center; background: #f8fafc; padding: 10px; border-radius: 8px; overflow: hidden; height: 220px;"></div>
+                        </div>
+                        
+                        <!-- Lado Direito: Novo Mini Simulador Perpendicular -->
+                        <div style="flex: 1; min-width: 300px; background: #f1f5f9; border-radius: 8px; padding: 15px; border: 1px solid #cbd5e1;">
+                            <h5 style="color: #334155; margin-bottom: 10px; text-align: center;">Mini Simulador: Pitágoras</h5>
+                            <div id="mini-sim-perp" style="width: 100%; height: 160px; background: #0f172a; border-radius: 6px; overflow: hidden; position: relative;"></div>
+                            
+                            <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₁ (Direita):</label>
+                                    <input type="range" id="mini-perp-f1" min="0" max="40" value="30" style="width: 55%;">
+                                    <span id="val-mini-perp-f1" style="font-weight: bold; width: 35px; text-align: right;">30</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₂ (Para Cima):</label>
+                                    <input type="range" id="mini-perp-f2" min="0" max="40" value="40" style="width: 55%;">
+                                    <span id="val-mini-perp-f2" style="font-weight: bold; width: 35px; text-align: right;">40</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; text-align: center; font-weight: bold; color: #10b981; font-size: 1.1rem;" id="mini-result-perp">
+                                F_R = 50.0 N
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 8px; border-left: 5px solid #8b5cf6; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <h4 style="color: #5b21b6; margin-bottom: 10px;">D) Forças Inclinadas (Ângulo qualquer θ)</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px;">
+                        <!-- Lado Esquerdo -->
+                        <div style="flex: 1; min-width: 250px;">
+                            <p>Se as forças puxarem o bloco formando um ângulo agudo ou obtuso entre si (como os cordões de uma pipa), utilizamos a "Regra do Paralelogramo" atrelada à famosa <strong>Lei dos Cossenos</strong> adaptada para adição de vetores.</p>
+                            <div style="text-align: center; font-size: 1.2rem; margin: 10px 0;">
+                        $$ F_R = \sqrt{F_1^2 + F_2^2 + 2 \cdot F_1 \cdot F_2 \cdot \cos(\theta)} $$
+                    </div>
+                            <div id="p5-inclinada" style="text-align: center; background: #f8fafc; padding: 10px; border-radius: 8px; overflow: hidden; height: 220px;"></div>
+                        </div>
+                        
+                        <!-- Lado Direito: Novo Mini Simulador Inclinadas -->
+                        <div style="flex: 1; min-width: 300px; background: #f1f5f9; border-radius: 8px; padding: 15px; border: 1px solid #cbd5e1;">
+                            <h5 style="color: #334155; margin-bottom: 10px; text-align: center;">Mini Simulador: Regra do Paralelogramo</h5>
+                            <div id="mini-sim-inc" style="width: 100%; height: 180px; background: #0f172a; border-radius: 6px; overflow: hidden; position: relative;"></div>
+                            
+                            <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₁ (N):</label>
+                                    <input type="range" id="mini-inc-f1" min="0" max="50" value="40" style="width: 55%;">
+                                    <span id="val-mini-inc-f1" style="font-weight: bold; width: 35px; text-align: right;">40</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">F₂ (N):</label>
+                                    <input type="range" id="mini-inc-f2" min="0" max="50" value="30" style="width: 55%;">
+                                    <span id="val-mini-inc-f2" style="font-weight: bold; width: 35px; text-align: right;">30</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 0.9rem;">Ângulo θ (°):</label>
+                                    <input type="range" id="mini-inc-ang" min="0" max="180" value="60" style="width: 55%;">
+                                    <span id="val-mini-inc-ang" style="font-weight: bold; width: 35px; text-align: right;">60°</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; text-align: center; font-weight: bold; color: #10b981; font-size: 1.1rem;" id="mini-result-inc">
+                                F_R = 60.8 N
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+
+            <!-- Questionário (oculto temporariamente para publicação)
+            <div class="quiz-container" style="margin-top: 3rem;">
+                <h3>Questionário 1 (Força Resultante e Inércia)</h3>
+                <div class="question">
+                    <p><strong>Questão 1:</strong> No simulador do Cabo de Guerra, aplique 30N para a Direita (Força A) e 30N para a Esquerda (Força B). Inicie a simulação. Qual é a Força Resultante? O que acontece com o bloco e qual Lei de Newton explica esse fenômeno?</p>
+                    <textarea id="q1_d_m1_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 2:</strong> De acordo com a leitura, um dragster precisa de uma enorme força externa para atingir altas velocidades rapidamente. Por que um carro comum (com massa parecida) não consegue a mesma aceleração?</p>
+                    <textarea id="q2_d_m1_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 3:</strong> Um corpo em movimento retilíneo uniforme possui alguma força resultante agindo sobre ele? Explique.</p>
+                    <textarea id="q3_d_m1_ans" rows="3"></textarea>
+                </div>
+                <button class="quiz-btn">Salvar Respostas do Questionário</button>
+                <p id="msg_din_m1" class="status-msg" style="display: none; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 0.95rem; line-height: 1.5;"></p>
+            </div>
+            -->
+
+        </section>
+    </div>
+    <div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+        <div id="module-navigation"></div>
+    </div>
+</div>
+
+<!-- FIM -->
+
+
+<!-- Bibliotecas Fisicas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+
+<script src="../js/simuladores/dinamica/vetores_p5.js?v=6"></script>
+
+<script src="../js/components.js?v=3"></script>
+<script src="../js/main.js"></script>
+<script src="../js/simuladores/dinamica/1_forca_resultante.js"></script>
+<script type="module" src="../js/avaliador_ia.js"></script>
+<script src="../js/questionarios.js?v=2"></script>
+<script type="module" src="../js/cadeado.js"></script>
+
+</body>
+</html>
+

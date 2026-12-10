@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="100%" height="100%">
+  <defs>
+    <!-- Gradiente do Céu Costeiro -->
+    <linearGradient id="skyOceanGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+
+    <!-- Gradiente da Água do Oceano -->
+    <linearGradient id="oceanWaterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/>
+      <stop offset="35%" stop-color="#0284c7" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0369a1" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Gradiente da Bacia do Estuário (Água mais calma e rasa) -->
+    <linearGradient id="estuaryWaterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <!-- Gradiente do Leito Marinho / Areia e Rocha -->
+    <linearGradient id="seabedGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d4b483"/>
+      <stop offset="30%" stop-color="#a67c52"/>
+      <stop offset="100%" stop-color="#5c3d2e"/>
+    </linearGradient>
+
+    <!-- Padrão de Rocha de Concreto da Barragem -->
+    <linearGradient id="concreteGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+
+    <!-- Brilho Dourado do Sol / Lua -->
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#fef9c3"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- FUNDO BRANCO LIMPO -->
+  <rect width="1000" height="560" fill="#ffffff"/>
+
+  <!-- TÍTULO PRINCIPAL E SUBTÍTULO -->
+  <text x="500" y="34" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="middle">Energia dos Oceanos (Marés e Ondas)</text>
+  <text x="500" y="52" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#64748b" text-anchor="middle">As 3 Principais Tecnologias de Geração Elétrica Marinha</text>
+
+  <!-- ================================================================== -->
+  <!-- CENÁRIO: CÉU, OCEANO E LEITO MARINHO                               -->
+  <!-- ================================================================== -->
+  
+  <!-- Céu de Fundo -->
+  <rect x="20" y="65" width="960" height="150" fill="url(#skyOceanGrad)" rx="8"/>
+
+  <!-- Leito Submarino Rochoso / Arenoso (Base) -->
+  <path d="M 20 450 Q 180 440 330 450 T 670 460 T 880 430 L 980 380 L 980 545 L 20 545 Z" fill="url(#seabedGrad)"/>
+  <line x1="20" y1="450" x2="980" y2="380" stroke="#78350f" stroke-width="2" opacity="0.4"/>
+
+  <!-- Detalhes de sedimentos marinhos -->
+  <g fill="#452718" opacity="0.45">
+    <ellipse cx="140" cy="485" rx="16" ry="6"/>
+    <ellipse cx="260" cy="510" rx="22" ry="8"/>
+    <ellipse cx="480" cy="495" rx="28" ry="9"/>
+    <ellipse cx="610" cy="520" rx="18" ry="6"/>
+    <ellipse cx="760" cy="480" rx="24" ry="7"/>
+    <ellipse cx="910" cy="460" rx="15" ry="5"/>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 1. TECNOLOGIA 1: BARRAGEM DE MARÉ (TIDAL BARRAGE) - ESQUERDA       -->
+  <!-- ================================================================== -->
+  
+  <!-- Bacia do Estuário / Baía Represada (Nível Alto na Maré) -->
+  <rect x="30" y="145" width="130" height="305" fill="url(#estuaryWaterGrad)"/>
+  
+  <!-- Superfície da Água do Estuário (Calma) -->
+  <line x1="30" y1="145" x2="160" y2="145" stroke="#0284c7" stroke-width="2.5"/>
+  <text x="95" y="135" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">estuário / bacia</text>
+  <text x="95" y="165" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">maré alta represada</text>
+
+  <!-- Estrutura da Barragem de Concreto com Comportas -->
+  <polygon points="160,110 210,110 220,450 150,450" fill="url(#concreteGrad)" stroke="#334155" stroke-width="2"/>
+  <!-- Rodovia / Topo da Barragem -->
+  <rect x="155" y="105" width="60" height="10" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Canal Submerso da Turbina Hidráulica na Barragem -->
+  <rect x="150" y="340" width="70" height="55" fill="#0f172a" rx="4"/>
+  <rect x="152" y="344" width="66" height="47" fill="#0284c7" opacity="0.8"/>
+
+  <!-- Turbina Reversível Tipo Bulbo (Bidirecional) -->
+  <ellipse cx="185" cy="368" rx="20" ry="12" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Pás da Turbina Bulbo -->
+  <path d="M 172 368 L 198 368" stroke="#1e293b" stroke-width="4"/>
+  <path d="M 185 356 L 185 380" stroke="#1e293b" stroke-width="4"/>
+  <circle cx="185" cy="368" r="4.5" fill="#facc15"/>
+
+  <!-- Setas Bidirecionais de Fluxo de Água pelo Desnível da Maré -->
+  <g stroke="#ffffff" stroke-width="2.5" fill="#ffffff">
+    <line x1="120" y1="368" x2="145" y2="368"/>
+    <polygon points="148,368 140,364 140,372"/>
+    <line x1="225" y1="368" x2="250" y2="368"/>
+    <polygon points="253,368 245,364 245,372"/>
+  </g>
+
+  <!-- Rótulo do Nível do Mar Aberto (Mais Baixo na Vazante) -->
+  <line x1="220" y1="190" x2="310" y2="190" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="265" y="180" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0369a1" text-anchor="middle">mar aberto (vazante)</text>
+
+  <!-- Cota de Desnível da Maré (Δh) -->
+  <line x1="255" y1="145" x2="255" y2="190" stroke="#ef4444" stroke-width="2"/>
+  <polygon points="255,145 252,153 258,153" fill="#ef4444"/>
+  <polygon points="255,190 252,182 258,182" fill="#ef4444"/>
+  <text x="278" y="172" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#dc2626">&#916;h (desnível)</text>
+
+  <!-- ================================================================== -->
+  <!-- 2. TECNOLOGIA 2: TURBINA SUBMARINA DE CORRENTE (TIDAL STREAM)      -->
+  <!-- ================================================================== -->
+  
+  <!-- Corpo de Água do Canal / Estreito Oceânico Central -->
+  <path d="M 220 190 Q 350 185 490 190 T 680 188 L 680 460 Q 490 455 350 450 T 220 450 Z" fill="url(#oceanWaterGrad)"/>
+
+  <!-- Base Gravitacional no Fundo do Mar -->
+  <polygon points="460,470 520,470 512,448 468,448" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+  <rect x="475" y="440" width="30" height="10" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Torre Submarina (Mastro) -->
+  <rect x="485" y="275" width="10" height="165" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+
+  <!-- Nacelle / Gerador Submarino Blindado -->
+  <ellipse cx="490" cy="275" rx="18" ry="10" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="490" cy="275" r="4.5" fill="#facc15"/>
+
+  <!-- Pás Hidrodinâmicas da Turbina Submarina ("Aerogerador Subaquático") -->
+  <g stroke="#1e293b" stroke-width="2" fill="#e2e8f0">
+    <!-- Pá Superior -->
+    <path d="M 488 268 Q 475 220 488 195 Q 496 220 492 268 Z"/>
+    <!-- Pá Inferior Esquerda -->
+    <path d="M 486 280 Q 448 315 435 335 Q 460 325 488 284 Z"/>
+    <!-- Pá Inferior Direita -->
+    <path d="M 494 280 Q 532 315 545 335 Q 520 325 492 284 Z"/>
+  </g>
+  <circle cx="490" cy="275" r="7" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Setas de Correnteza Submarina de Maré -->
+  <g stroke="#38bdf8" stroke-width="3" fill="#38bdf8" opacity="0.95">
+    <!-- Linha de Corrente 1 -->
+    <path d="M 330 230 L 430 230"/>
+    <polygon points="436,230 424,225 424,235"/>
+    <!-- Linha de Corrente 2 -->
+    <path d="M 310 280 L 410 280"/>
+    <polygon points="416,280 404,275 404,285"/>
+    <!-- Linha de Corrente 3 -->
+    <path d="M 340 330 L 440 330"/>
+    <polygon points="446,330 434,325 434,335"/>
+  </g>
+  <text x="375" y="218" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">&#10140; fluxo de maré (2,5 m/s)</text>
+
+  <!-- Destaque Físico da Densidade da Água -->
+  <g transform="translate(370, 360)">
+    <rect x="0" y="0" width="235" height="42" rx="5" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-width="1"/>
+    <text x="117" y="17" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#facc15" text-anchor="middle">&#9889; Densidade: &#126;830x maior que o ar!</text>
+    <text x="117" y="32" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#e0f2fe" text-anchor="middle">Alta potência mesmo em baixa velocidade</text>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 3. TECNOLOGIA 3: BOIAS UNDIMOTRIZES DE ONDAS (WAVE ENERGY)         -->
+  <!-- ================================================================== -->
+  
+  <!-- Água Costeira com Ondas na Superfície -->
+  <path d="M 680 188 Q 720 170 760 188 T 840 188 T 920 188 L 980 230 L 980 400 L 680 460 Z" fill="url(#oceanWaterGrad)"/>
+  
+  <!-- Perfil Ondulatório da Superfície do Mar (Ondas / Swell) -->
+  <path d="M 670 188 Q 710 162 750 188 T 830 188 T 910 188 T 950 205" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Píer / Plataforma Costeira Rígida (Estilo Porto do Pecém - CE) -->
+  <rect x="880" y="160" width="80" height="230" fill="url(#concreteGrad)" stroke="#334155" stroke-width="2"/>
+  <rect x="870" y="150" width="100" height="15" rx="3" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Casa de Máquinas / Gerador e Motor Hidráulico no Píer -->
+  <rect x="885" y="115" width="45" height="35" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="907" y="136" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">gerador</text>
+
+  <!-- Braço Mecânico Articulado Conectado à Boia -->
+  <line x1="885" y1="140" x2="795" y2="185" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+  <!-- Pivô de Articulação -->
+  <circle cx="885" cy="140" r="7" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Pistão Hidráulico (Bomba de Alta Pressão) -->
+  <line x1="885" y1="190" x2="835" y2="165" stroke="#64748b" stroke-width="5"/>
+  <rect x="845" y="168" width="28" height="10" rx="2" fill="#ef4444" stroke="#1e293b" stroke-width="1" transform="rotate(-26, 859, 173)"/>
+
+  <!-- Boia Flutuante Amarela/Laranja (Absorvedor Pontual) -->
+  <ellipse cx="785" cy="188" rx="28" ry="16" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
+  <ellipse cx="785" cy="185" rx="24" ry="10" fill="#fde047" opacity="0.8"/>
+  <circle cx="785" cy="188" r="6" fill="#1e293b"/>
+
+  <!-- Setas de Movimento Oscilatório Vertical da Boia (Cima/Baixo) -->
+  <g stroke="#ef4444" stroke-width="2.5" fill="#ef4444">
+    <!-- Seta para Cima -->
+    <line x1="745" y1="180" x2="745" y2="152"/>
+    <polygon points="745,148 741,156 749,156"/>
+    <!-- Seta para Baixo -->
+    <line x1="745" y1="195" x2="745" y2="223"/>
+    <polygon points="745,227 741,219 749,219"/>
+  </g>
+  <text x="745" y="240" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#dc2626" text-anchor="middle">oscilação</text>
+
+  <!-- ================================================================== -->
+  <!-- 4. REDE ELÉTRICA SUBMARINA E TERRESTRE                             -->
+  <!-- ================================================================== -->
+  
+  <!-- Cabos Elétricos Submarinos Blindados (Amarelo e Preto) -->
+  <!-- Cabo da Barragem (1) -->
+  <path d="M 185 385 Q 260 485 475 485" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <!-- Cabo da Turbina Submarina (2) -->
+  <path d="M 490 440 L 490 485 L 750 485 Q 850 485 885 390" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <!-- Cabo para a Subestação na Costa -->
+  <path d="M 910 115 L 910 85 L 945 85" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+
+  <!-- Torre de Transmissão na Costa (Linhas para a Rede Elétrica) -->
+  <g stroke="#334155" stroke-width="1.8" fill="none">
+    <polygon points="945,100 955,30 963,30 973,100"/>
+    <line x1="940" y1="50" x2="978" y2="50"/>
+    <line x1="942" y1="70" x2="976" y2="70"/>
+    <line x1="948" y1="50" x2="970" y2="85"/>
+    <line x1="970" y1="50" x2="948" y2="85"/>
+  </g>
+  <text x="960" y="24" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a" text-anchor="middle">rede elétrica</text>
+
+  <!-- ================================================================== -->
+  <!-- 5. QUADROS EXPLICATIVOS DIDÁTICOS (RODAPÉ)                         -->
+  <!-- ================================================================== -->
+
+  <!-- CARD 1: BARRAGEM DE MARÉ -->
+  <g transform="translate(30, 440)">
+    <rect x="0" y="0" width="295" height="105" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.08))"/>
+    <rect x="0" y="0" width="295" height="26" rx="8" fill="#e0f2fe"/>
+    <text x="12" y="18" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0369a1">1. Barragem de Maré (Tidal Barrage)</text>
+    
+    <text x="12" y="44" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">&#8226; Fonte:</text>
+    <text x="60" y="44" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Desnível gravitacional da maré (Lua/Sol).</text>
+    
+    <text x="12" y="62" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">&#8226; Mecanismo:</text>
+    <text x="85" y="62" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Represa água em estuários e faz</text>
+    <text x="12" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">passar por turbinas bulbo bidirecionais.</text>
+    
+    <text x="12" y="94" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#64748b">Exemplo: Usina de La Rance (França).</text>
+  </g>
+
+  <!-- CARD 2: TURBINA SUBMARINA -->
+  <g transform="translate(345, 440)">
+    <rect x="0" y="0" width="310" height="105" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.08))"/>
+    <rect x="0" y="0" width="310" height="26" rx="8" fill="#ccfbf1"/>
+    <text x="12" y="18" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">2. Turbinas Submarinas (Tidal Stream)</text>
+    
+    <text x="12" y="44" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">&#8226; Fonte:</text>
+    <text x="60" y="44" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Correnteza de maré no leito oceânico.</text>
+    
+    <text x="12" y="62" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">&#8226; Mecanismo:</text>
+    <text x="85" y="62" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">"Aerogeradores submarinos": a</text>
+    <text x="12" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">alta densidade da água gera grande torque.</text>
+    
+    <text x="12" y="94" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#64748b">Exemplo: Usina MeyGen (Escócia) - sem barragem.</text>
+  </g>
+
+  <!-- CARD 3: BOIAS UNDIMOTRIZES (ONDAS) -->
+  <g transform="translate(675, 440)">
+    <rect x="0" y="0" width="295" height="105" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.08))"/>
+    <rect x="0" y="0" width="295" height="26" rx="8" fill="#fef3c7"/>
+    <text x="12" y="18" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#b45309">3. Boias Undimotrizes (Wave Energy)</text>
+    
+    <text x="12" y="44" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">&#8226; Fonte:</text>
+    <text x="60" y="44" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Movimento das ondas (vento na água).</text>
+    
+    <text x="12" y="62" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">&#8226; Mecanismo:</text>
+    <text x="85" y="62" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Boias sobem e descem, acionando</text>
+    <text x="12" y="76" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">pistões hidráulicos para girar o gerador.</text>
+    
+    <text x="12" y="94" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#64748b">Exemplo: Usina-piloto do Porto do Pecém (Ceará).</text>
+  </g>
+</svg>

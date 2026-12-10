@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 5: Força Peso e Força Normal | InteraLab</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    <style>
+        .astro-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .astro-btn {
+            padding: 9px 18px;
+            background: #0f172a;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .astro-btn:hover {
+            background: #1e293b;
+            color: white;
+            border-color: #475569;
+        }
+        .astro-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+        }
+
+        .sim-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            margin: 2.5rem 0 !important;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .hud-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .hud-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .hud-card span {
+            display: block;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .hud-card strong {
+            font-size: 1.3rem;
+            color: #f8fafc;
+        }
+
+</style>
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="modulo-container">
+    <div class="container">
+        <section class="active">
+            <h1 class="main-title">Módulo 5: Força Peso e Força Normal</h1>
+            
+            <p style="font-size: 1.1rem; color: #475569; margin-bottom: 2rem;">
+                Neste módulo, estudaremos duas das forças mais recorrentes na Mecânica Clássica: a atração gravitacional que a Terra exerce sobre nós (<strong>Força Peso</strong>) e a força de contato com que as superfícies nos sustentam (<strong>Força Normal</strong>).
+            </p>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 1: FORÇA PESO                            -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem;">
+                1. Força Peso
+            </h2>
+
+            <p>
+                O <strong>peso de um corpo</strong> é a força de atração gravitacional exercida sobre ele por um corpo celeste (como o planeta Terra).
+            </p>
+            <p>
+                A aceleração produzida por essa atração gravitacional é denominada <strong>aceleração da gravidade (\(g\))</strong>. O vetor aceleração gravitacional e a força peso possuem exatamente a mesma direção e sentido: <strong>são radiais à esfera terrestre e dirigidos ao seu centro</strong>.
+            </p>
+
+            <div class="story-box" style="border-left-color: #3b82f6; background-color: #eff6ff; margin: 20px 0;">
+                <h4 style="color: #1d4ed8; margin-top: 0;">Altitude e a Gravidade:</h4>
+                <p style="margin: 0; color: #1e293b;">
+                    A intensidade da força peso depende do local de medição. Verifica-se que, <strong>quanto maior a altitude, menor será a aceleração gravitacional</strong>. Ao nível do mar, diversos experimentos constataram o valor médio da aceleração gravitacional em aproximadamente <strong>\(9{,}8 \text{ m/s}^2\)</strong>.
+                </p>
+            </div>
+
+            <h3 style="margin-top: 2rem; color: #334155;">Massa vs. Peso: Qual é a Diferença?</h3>
+            <p>
+                No cotidiano, é comum as pessoas dizerem que "estão pesando 70 kg", mas fisicamente essa é uma confusão conceitual:
+            </p>
+            <ul style="margin-left: 2rem; margin-bottom: 1.5rem; line-height: 1.8; color: #334155;">
+                <li><strong>Massa (\(m\)):</strong> É uma grandeza <strong>escalar</strong> e representa a quantidade de matéria e a inércia do corpo. Portanto, não importa o local, a massa de um corpo é uma característica própria dele e <strong>não se altera de um planeta para outro</strong> (medida em \(kg\)).</li>
+                <li><strong>Peso (\(P\)):</strong> É uma grandeza <strong>vetorial</strong> (força). Em contrapartida à massa, o peso varia: quanto maior a aceleração gravitacional do local, maior será a força peso (medido em Newtons, \(N\)).</li>
+            </ul>
+
+            <div class="summary-box" style="border-left-color: #2563eb; background-color: #eff6ff; margin: 2rem 0;">
+                <h3 style="color: #1e40af; margin-top: 0;">Fórmula da Força Peso</h3>
+                <p style="color: #1e293b; margin-bottom: 8px;">Matematicamente, a força peso é calculada pela Segunda Lei de Newton aplicada à gravidade:</p>
+                <div style="font-size: 1.5rem; color: #1d4ed8; margin: 12px 0; text-align: center; font-weight: bold;">
+                    \(P = m \cdot g\)
+                </div>
+                <ul style="margin-left: 1.5rem; color: #1e293b; line-height: 1.7; font-size: 0.95rem;">
+                    <li><strong>P:</strong> Força peso, medida em <strong>Newtons (\(N\))</strong> no Sistema Internacional (SI);</li>
+                    <li><strong>m:</strong> Massa do corpo, medida em <strong>quilogramas (\(kg\))</strong>;</li>
+                    <li><strong>g:</strong> Aceleração da gravidade local, medida em <strong>metros por segundo ao quadrado (\(\text{m/s}^2\))</strong>.</li>
+                </ul>
+            </div>
+
+            <!-- SIMULADOR 1: BALANÇA GRAVITACIONAL INTERPLANETÁRIA -->
+            <div class="sim-container" style="background: #1e293b; margin: 2.5rem 0; border: 1px solid #334155; width: 100%; max-width: 100%; box-sizing: border-box;">
+                <h3 style="color: #38bdf8; margin-bottom: 5px;">Simulador 1: Laboratório Gravitacional Interplanetário</h3>
+                <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 15px;">
+                    Alterne entre os astros e varie a massa do corpo. Veja o dinamômetro de mola esticar proporcionalmente à Força Peso enquanto a massa permanece idêntica!
+                </p>
+
+                <!-- Seletor de Astros -->
+                <div class="astro-tabs">
+                    <button class="astro-btn active" data-astro="terra">🌍 Terra (9,8 m/s²)</button>
+                    <button class="astro-btn" data-astro="lua">🌕 Lua (1,6 m/s²)</button>
+                    <button class="astro-btn" data-astro="marte">🔴 Marte (3,7 m/s²)</button>
+                    <button class="astro-btn" data-astro="jupiter">🪐 Júpiter (24,8 m/s²)</button>
+                </div>
+
+                <!-- Canvas da Balança -->
+                <canvas id="canvas-gravidade" style="width: 100%; height: 280px; background: #0f172a; border-radius: 6px; display: block;"></canvas>
+
+                <!-- Controle de Massa -->
+                <div style="margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <label style="color: #e2e8f0; font-weight: bold; font-size: 0.95rem;">Massa do Corpo (\(m\)):</label>
+                    <input type="range" id="slider-massa-astro" min="10" max="150" value="70" step="5" style="width: 220px; cursor: pointer;">
+                    <span id="val-massa-astro" style="font-weight: bold; color: #38bdf8; font-size: 1.1rem; width: 65px; text-align: left;">70 kg</span>
+                </div>
+
+                <!-- HUD de Valores -->
+                <div class="hud-grid">
+                    <div class="hud-card">
+                        <span>Massa (Escalar)</span>
+                        <strong id="hud-massa" style="color: #f8fafc;">70 kg</strong>
+                    </div>
+                    <div class="hud-card">
+                        <span>Gravidade Local (g)</span>
+                        <strong id="hud-gravidade" style="color: #facc15;">9.8 m/s²</strong>
+                    </div>
+                    <div class="hud-card">
+                        <span>Força Peso (P)</span>
+                        <strong id="hud-peso" style="color: #ef4444;">686.0 N</strong>
+                    </div>
+                </div>
+
+                <div id="formula-calculo-peso" style="background: #0f172a; padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 0.95rem; color: #cbd5e1;">
+                    P = m · g &nbsp;➔&nbsp; P = 70 kg · 9.8 m/s² = 686.0 N
+                </div>
+
+                <div id="astro-obs-didatica" style="margin-top: 15px; padding: 12px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 6px; font-size: 0.9rem; color: #cbd5e1; text-align: left;">
+                    💡 <strong>Referência Terrestre:</strong> Com massa de <strong>70 kg</strong>, a atração da Terra produz uma Força Peso de <strong>686.0 N</strong> dirigida ao centro da Terra.
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 2: FORÇA NORMAL                          -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 3.5rem;">
+                2. Força Normal
+            </h2>
+
+            <p>
+                A <strong>Força Normal (\(\vec{N}\))</strong> é a força de reação exercida por uma superfície sobre um corpo que está apoiado nela.
+            </p>
+            <p>
+                Sua principal característica é ser <strong>sempre perpendicular (formando um ângulo reto de 90°) à superfície de contato</strong>. A força normal surge da repulsão eletrostática microscópica entre os elétrons do objeto e os elétrons da superfície de apoio, <strong>impedindo que o objeto atravesse a matéria sob a ação de outras forças</strong> (como a gravidade).
+            </p>
+
+            <h3 style="margin-top: 2rem; color: #334155;">Comportamento e Fórmulas da Força Normal</h3>
+            <p>
+                A força normal <strong>não possui uma fórmula única e fixa</strong>, pois o seu valor depende da inclinação da superfície e das demais forças atuantes sobre o corpo. Abaixo estão detalhadas duas situações distintas:
+            </p>
+
+            <!-- Caso 1 -->
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px 22px; margin: 18px 0;">
+                <h4 style="color: #1e3a8a; margin-top: 0; font-size: 1.1rem;">1. Superfície Horizontal</h4>
+                <p style="margin-bottom: 10px;">
+                    Em uma superfície plana e horizontal, sem outras forças verticais externas aplicadas, a força normal equilibra perfeitamente a força peso. O objeto está em equilíbrio estático vertical (\(F_{Ry} = 0\)), portanto suas intensidades são exatamente iguais:
+                </p>
+                <div style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #2563eb; margin: 12px 0;">
+                    \(N = P = m \cdot g\)
+                </div>
+                <ul style="margin-left: 1.5rem; line-height: 1.6; font-size: 0.95rem; color: #475569;">
+                    <li><strong>Direção e Sentido:</strong> Perpendicular à superfície, apontando verticalmente para cima.</li>
+                    <li><strong>Intensidade:</strong> Igual ao peso do corpo (\(N = P\)).</li>
+                    <li><strong>Condição:</strong> Válida para superfícies sem inclinação e sem outras forças verticais adicionais.</li>
+                </ul>
+            </div>
+
+            <!-- Caso 2 -->
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px 22px; margin: 18px 0;">
+                <h4 style="color: #1e3a8a; margin-top: 0; font-size: 1.1rem;">2. Superfície Inclinada (Plano Inclinado)</h4>
+                <p style="margin-bottom: 10px;">
+                    Quando o corpo está em um plano inclinado de um ângulo \(\theta\) em relação à horizontal, a força peso deixa de ser perpendicular à rampa. Por isso, decompomos o peso em duas componentes:
+                </p>
+                <ul style="margin-left: 1.5rem; line-height: 1.6; font-size: 0.95rem; color: #475569; margin-bottom: 12px;">
+                    <li><strong>Componente paralela à rampa (\(P_x = P \cdot \sin\theta\)):</strong> Puxa o corpo rampa abaixo.</li>
+                    <li><strong>Componente perpendicular à rampa (\(P_y = P \cdot \cos\theta\)):</strong> Comprime o bloco contra a superfície.</li>
+                </ul>
+                <p style="margin-bottom: 10px;">
+                    Como o bloco não afunda na rampa nem flutua, a força normal equilibra <strong>apenas a componente perpendicular (\(P_y\))</strong>:
+                </p>
+                <div style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #10b981; margin: 12px 0;">
+                    \(N = P_y = P \cdot \cos(\theta) = m \cdot g \cdot \cos(\theta)\)
+                </div>
+                <div style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 10px 15px; border-radius: 0 6px 6px 0; margin-top: 10px; font-size: 0.9rem; color: #065f46;">
+                    <strong>Efeito da Inclinação:</strong> Quanto maior o ângulo \(\theta\), menor será o valor de \(\cos(\theta)\) e, consequentemente, <strong>menor será a intensidade da força normal</strong>. Em \(\theta = 90^\circ\) (parede vertical), a Normal se anula completamente!
+                </div>
+            </div>
+
+            <!-- SIMULADOR 2: PLANO INCLINADO E FORÇA NORMAL -->
+            <div class="sim-container" style="background: #1e293b; margin: 2.5rem 0; border: 1px solid #334155; width: 100%; max-width: 100%; box-sizing: border-box;">
+                <h3 style="color: #10b981; margin-bottom: 5px;">Simulador 2: Força Normal no Plano Inclinado</h3>
+                <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 15px;">
+                    Ajuste o ângulo de inclinação da rampa (\(\theta\)). Observe em tempo real como o vetor Normal (\(\vec{N}\)) encolhe e acompanha a componente perpendicular (\(P_y = P \cdot \cos\theta\)).
+                </p>
+
+                <!-- Canvas do Plano Inclinado -->
+                <canvas id="canvas-plano-inclinado" style="width: 100%; height: 320px; background: #0f172a; border-radius: 6px; display: block;"></canvas>
+
+                <!-- Controles -->
+                <div style="margin-top: 15px; display: flex; justify-content: center; gap: 25px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="color: #e2e8f0; font-weight: bold; font-size: 0.9rem;">Ângulo (\(\theta\)):</label>
+                        <input type="range" id="slider-angulo-inclinacao" min="0" max="80" value="30" step="1" style="width: 160px; cursor: pointer;">
+                        <span id="val-angulo-inclinacao" style="font-weight: bold; color: #facc15; font-size: 1rem; width: 45px; text-align: left;">30°</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="color: #e2e8f0; font-weight: bold; font-size: 0.9rem;">Massa (\(m\)):</label>
+                        <input type="range" id="slider-massa-plano" min="1" max="50" value="10" step="1" style="width: 140px; cursor: pointer;">
+                        <span id="val-massa-plano" style="font-weight: bold; color: #38bdf8; font-size: 1rem; width: 55px; text-align: left;">10 kg</span>
+                    </div>
+                </div>
+
+                <!-- HUD de Decomposição -->
+                <div class="hud-grid" style="margin-top: 15px;">
+                    <div class="hud-card">
+                        <span>Peso Total (\(P = m \cdot g\))</span>
+                        <strong id="hud-pi-peso" style="color: #ef4444;">98.0 N</strong>
+                    </div>
+                    <div class="hud-card" style="border-color: #10b981;">
+                        <span>Força Normal (\(N = P \cdot \cos\theta\))</span>
+                        <strong id="hud-pi-normal" style="color: #34d399;">84.9 N</strong>
+                    </div>
+                    <div class="hud-card">
+                        <span>Força Paralela (\(P_x = P \cdot \sin\theta\))</span>
+                        <strong id="hud-pi-px" style="color: #facc15;">49.0 N</strong>
+                    </div>
+                </div>
+
+                <div id="obs-inclinacao-didatica" style="margin-top: 15px; padding: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; font-size: 0.9rem; color: #cbd5e1; text-align: left;">
+                    📐 <strong>Plano Inclinado (θ = 30°):</strong> O peso se decompõe. A Normal equilibra apenas a componente perpendicular <strong>Pᵧ = P · cos(30°) = 84.9 N</strong>. A componente <strong>Pₓ = 49.0 N</strong> tenta acelerar o bloco rampa abaixo.
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DESTAQUE DIDÁTICO: O MITO DA 3ª LEI            -->
+            <!-- ============================================== -->
+            <div class="story-box" style="border-left-color: #ef4444; background-color: #fee2e2; margin: 2.5rem 0;">
+                <h3 style="color: #b91c1c; margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                    ⚠️ Mito Desvendado: A Força Normal é Reação da Força Peso?
+                </h3>
+                <p style="color: #1e293b; line-height: 1.7; margin-bottom: 12px; font-size: 0.95rem;">
+                    Em uma superfície horizontal plana, sabemos que o módulo da Normal é igual ao módulo do Peso (\(N = P\)) e ambas apontam em sentidos opostos. Por causa disso, <strong>muitos estudantes cometem o erro clássico de achar que Normal e Peso formam um par Ação-Reação da 3ª Lei de Newton</strong>.
+                </p>
+                <p style="color: #991b1b; font-weight: bold; margin-bottom: 10px; font-size: 1rem;">
+                    Essa afirmação é FISICAMENTE FALSA por três motivos fundamentais:
+                </p>
+                <ol style="margin-left: 1.5rem; color: #1e293b; line-height: 1.8; font-size: 0.95rem;">
+                    <li style="margin-bottom: 8px;"><strong>Atuam no mesmo corpo:</strong> O par ação-reação atua <em>obrigatoriamente em corpos distintos</em>. O Peso atua no bloco (puxando-o para baixo) e a Normal também atua no bloco (empurrando-o para cima). Se atuam no mesmo corpo, eles se equilibram e não são par de Newton!</li>
+                    <li style="margin-bottom: 8px;"><strong>Possuem naturezas diferentes:</strong> O Peso é uma força de <em>campo gravitacional</em> (atração à distância gerada pela massa da Terra). A Normal é uma força de <em>contato eletromagnética</em> (repulsão entre os elétrons dos átomos da superfície e do bloco).</li>
+                    <li style="margin-bottom: 8px;"><strong>Onde estão os verdadeiros pares?</strong>
+                        <ul style="margin-top: 5px; color: #334155;">
+                            <li>O par de reação do Peso está localizado <strong>no centro da Terra</strong> (o bloco atrai a Terra para cima com força de mesmo valor).</li>
+                            <li>O par de reação da Normal é a força de compressão que <strong>o bloco exerce sobre a mesa/chão</strong> (apontando para baixo na superfície).</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Questionário (oculto temporariamente para publicação)
+            <div class="quiz-container" style="margin-top: 3rem;">
+                <h3>Questionário 5 (Força Peso e Força Normal)</h3>
+                <div class="question">
+                    <p><strong>Questão 1:</strong> Considere uma pessoa com massa de 70 kg na Terra (g ≈ 9,8 m/s²) e na Lua (g ≈ 1,6 m/s²). Explique por que a massa dessa pessoa é exatamente a mesma em ambos os corpos celestes, mas o peso é significativamente diferente. Apresente os cálculos do peso na Terra e na Lua.</p>
+                    <textarea id="q1_d_m5_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 2:</strong> Um estudante afirma: <em>"Se um livro está em repouso sobre a mesa e a Força Normal tem o mesmo valor da Força Peso, então a Normal é a reação da 3ª Lei de Newton para o Peso"</em>. Você concorda com essa afirmação? Justifique sua resposta apresentando as regras do par ação-reação da 3ª Lei de Newton.</p>
+                    <textarea id="q2_d_m5_ans" rows="3"></textarea>
+                </div>
+                <div class="question">
+                    <p><strong>Questão 3:</strong> Por que a intensidade da Força Normal diminui quando aumentamos o ângulo de inclinação de uma rampa de 0° para 60°? Explique qual componente da Força Peso a Normal equilibra no plano inclinado e cite a fórmula que relaciona a Normal com o ângulo θ.</p>
+                    <textarea id="q3_d_m5_ans" rows="3"></textarea>
+                </div>
+                <button class="quiz-btn">Salvar Respostas do Questionário</button>
+                <p id="msg_din_m5" class="status-msg" style="display: none; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 0.95rem; line-height: 1.5;"></p>
+            </div>
+            -->
+
+        </section>
+    </div>
+
+    <!-- Navegação de Módulos (Anterior / Início / Próximo) -->
+    <div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+        <div id="module-navigation"></div>
+    </div>
+</div>
+
+<script src="../js/components.js?v=5"></script>
+<script src="../js/simuladores/dinamica/5_peso_normal.js?v=1"></script>
+<script type="module" src="../js/avaliador_ia.js"></script>
+<script src="../js/questionarios.js?v=3"></script>
+
+</body>
+</html>

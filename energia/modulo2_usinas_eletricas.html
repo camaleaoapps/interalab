@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 2: Usinas e Fontes de Energia Elétrica | InteraLab</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    <style>
+        .sim-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            margin: 2.5rem 0 !important;
+            border-radius: 12px;
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        .plant-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+        .plant-tab-btn {
+            padding: 9px 16px;
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .plant-tab-btn:hover {
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-color: #93c5fd;
+        }
+        .plant-tab-btn.active {
+            background: #1e3a8a;
+            color: #ffffff;
+            border-color: #1e3a8a;
+        }
+
+        /* Grid dos 8 Cards das Usinas */
+        .usinas-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 20px;
+            margin: 1.5rem 0;
+        }
+        .usina-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .usina-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        }
+        .usina-card-img {
+            width: 100%;
+            height: 225px;
+            object-fit: contain;
+            background: #ffffff;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .usina-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .usina-card h4 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: #1e3a8a;
+        }
+        .badge-fonte {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .badge-renovavel {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .badge-nao-renovavel {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .badge-mista {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .usina-card p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: #334155;
+            line-height: 1.6;
+        }
+        .cadeia-box {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 3px solid #2563eb;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .impactos-box {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        /* Agrupamento didático com chave horizontal para Energia Mecânica */
+        .cadeia-mecanica-wrap {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .chave-mecanica {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+        .chave-mecanica-topo {
+            padding: 3px 9px 5px 9px;
+            background: #f0f9ff;
+            border-bottom: 2px solid #0284c7;
+            border-left: 2px solid #0284c7;
+            border-right: 2px solid #0284c7;
+            border-bottom-left-radius: 7px;
+            border-bottom-right-radius: 7px;
+            position: relative;
+            color: #0f172a;
+            font-size: 0.81rem;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .chave-mecanica-topo::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 5px;
+            background: #0284c7;
+        }
+        .chave-mecanica-label {
+            margin-top: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #0369a1;
+            letter-spacing: 0.02em;
+        }
+        .destino-eletrica {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding-top: 4px;
+            font-size: 0.82rem;
+            color: #0f172a;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        @media (max-width: 580px) {
+            .cadeia-mecanica-wrap {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Comparação Renovável vs Não Renovável */
+        .fontes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin: 1.5rem 0;
+        }
+        @media (max-width: 768px) {
+            .fontes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="modulo-container">
+    <div class="container">
+        <section class="active">
+            <h1 class="main-title">Módulo 2: Usinas e Fontes de Energia Elétrica</h1>
+            
+            <p style="font-size: 1.1rem; color: #475569; margin-bottom: 2rem;">
+                Neste módulo, estudaremos a diferença entre fontes de energia renováveis e não renováveis, seus impactos socioambientais e os princípios físicos de transformação de energia nas principais usinas geradoras de eletricidade: hidrelétrica, eólica, painel solar fotovoltaico, heliotérmica, termoelétrica, nuclear, geotérmica, maremotriz (barragem e correntes submarinas) e undimotriz (ondas).
+            </p>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 1: FONTES RENOVÁVEIS E NÃO RENOVÁVEIS    -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem;">
+                1. Fontes de Energia Renováveis e Não Renováveis
+            </h2>
+
+            <p>
+                Toda a energia elétrica que chega às residências, escolas e indústrias não surge do nada: pelo Princípio da Conservação da Energia, ela precisa ser convertida a partir de alguma <strong>fonte primária de energia</strong> disponível na natureza. De acordo com a capacidade de reposição natural, essas fontes são classificadas em dois grandes grupos:
+            </p>
+
+            <div class="fontes-grid">
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-top: 4px solid #16a34a; border-radius: 8px; padding: 18px;">
+                    <h3 style="margin-top: 0; color: #166534; font-size: 1.1rem;">Fontes de Energia Renováveis</h3>
+                    <p style="color: #1e293b; font-size: 0.94rem; line-height: 1.6;">
+                        São aquelas que <strong>se regeneram espontaneamente na natureza em uma escala de tempo humana</strong> ou que dependem de ciclos naturais praticamente inesgotáveis (como a radiação solar, os ventos e o ciclo da água).
+                    </p>
+                    <p style="margin-bottom: 0; color: #14532d; font-size: 0.9rem; line-height: 1.6;">
+                        <strong>Exemplos:</strong> Energia Hidráulica (rios), Energia Solar (fotovoltaica e heliotérmica), Energia Eólica (ventos), Energia Geotérmica (calor da Terra), Biomassa (bagaço de cana-de-açúcar, etanol, biodiesel, lenha de reflorestamento) e Energia Maremotriz (marés e ondas).
+                    </p>
+                </div>
+
+                <div style="background: #fef2f2; border: 1px solid #fecaca; border-top: 4px solid #dc2626; border-radius: 8px; padding: 18px;">
+                    <h3 style="margin-top: 0; color: #991b1b; font-size: 1.1rem;">Fontes de Energia Não Renováveis</h3>
+                    <p style="color: #1e293b; font-size: 0.94rem; line-height: 1.6;">
+                        São aquelas cujas reservas na crosta terrestre são <strong>finitas e esgotáveis</strong>, pois levaram milhões de anos geológicos para se formar. Uma vez consumidas, não podem ser repostas na escala de tempo da sociedade humana.
+                    </p>
+                    <p style="margin-bottom: 0; color: #7f1d1d; font-size: 0.9rem; line-height: 1.6;">
+                        <strong>Exemplos:</strong> Combustíveis fósseis — <strong>Petróleo</strong> (gasolina, óleo diesel, óleo combustível), <strong>Carvão Mineral</strong> e <strong>Gás Natural</strong> — e Combustíveis Nucleares (minerais radioativos como o <strong>Urânio-235</strong>).
+                    </p>
+                </div>
+            </div>
+
+            <div class="story-box" style="border-left-color: #f59e0b; background-color: #fffbeb; margin: 20px 0;">
+                <h4 style="color: #b45309; margin-top: 0;">Atenção Importante: Fonte Renovável é sinônimo de "Sem Impacto Ambiental"?</h4>
+                <p style="margin: 0 0 10px 0; color: #1e293b; line-height: 1.6;">
+                    <strong>Não!</strong> Toda forma de geração de energia em larga escala provoca algum tipo de impacto socioambiental:
+                </p>
+                <p style="margin: 0 0 8px 0; color: #1e293b; line-height: 1.6;">
+                    • <strong>Usina Hidrelétrica (Renovável):</strong> Não queima combustível na operação, mas a construção da barragem exige o <strong>alagamento de grandes áreas</strong>, destruindo habitats de fauna e flora, alterando o regime dos rios, deslocando populações ribeirinhas e indígenas, e liberando gás metano (\(\text{CH}_4\), gás de efeito estufa) pela decomposição da vegetação submersa.
+                </p>
+                <p style="margin: 0 0 8px 0; color: #1e293b; line-height: 1.6;">
+                    • <strong>Eólica e Solar (Renováveis, mas Intermitentes):</strong> Têm baixíssimo impacto durante a operação, porém são <strong>fontes intermitentes</strong> (não produzem eletricidade quando não há vento ou durante a noite/dias muito nublados), exigindo outras usinas de apoio ou sistemas de armazenamento.
+                </p>
+                <p style="margin: 0; color: #1e293b; line-height: 1.6;">
+                    • <strong>Usina Nuclear (Não Renovável, porém sem emissão de \(\text{CO}_2\)):</strong> Utiliza urânio (recurso mineral finito, portanto não renovável), mas <strong>não emite gases de efeito estufa</strong> na atmosfera durante a operação. Seus grandes desafios são a destinação segura do <strong>lixo atômico (rejeitos radioativos)</strong>, o risco de acidentes nucleares e o aquecimento da água devolvida ao mar ou rio (poluição térmica).
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 2: O PRINCÍPIO FÍSICO DAS USINAS         -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                2. O Princípio Físico Comum: Turbina + Gerador vs. Efeito Fotovoltaico
+            </h2>
+
+            <p>
+                Quando analisamos o funcionamento das diferentes usinas elétricas, percebemos uma grande unificação da Física:
+            </p>
+
+            <div class="summary-box" style="border-left-color: #2563eb; background-color: #eff6ff; margin: 1.5rem 0;">
+                <h4 style="color: #1d4ed8; margin-top: 0;">Como as Usinas Produzem Corrente Elétrica?</h4>
+                <p style="margin: 0 0 10px 0; color: #1e293b; line-height: 1.7;">
+                    <strong>1. Geração Eletromecânica (Turbina + Gerador):</strong> Nas usinas <strong>Hidrelétrica, Eólica, Termoelétrica, Nuclear, Heliotérmica, Geotérmica e Maremotriz</strong>, o objetivo final é sempre o mesmo: usar um fluido em movimento (água dos rios ou das marés, vento ou vapor aquecido sob alta pressão) para girar as pás de uma <strong>turbina (Energia Mecânica)</strong>. A turbina faz girar o eixo de um <strong>gerador elétrico</strong>, que transforma Energia Mecânica em Energia Elétrica por meio da <em>Indução Eletromagnética (Lei de Faraday)</em>.
+                </p>
+                <p style="margin: 0; color: #1e293b; line-height: 1.7;">
+                    <strong>2. Conversão Direta (Efeito Fotovoltaico):</strong> O <strong>Painel Solar Fotovoltaico</strong> é a única tecnologia dessa lista que <strong>não possui turbina nem gerador mecânico</strong>. Nele, a luz solar incide sobre células semicondutoras (como o silício) e libera elétrons diretamente, convertendo <strong>Energia Luminosa diretamente em Energia Elétrica</strong>.
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 3: AS USINAS E SUAS TRANSFORMAÇÕES       -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                3. As Usinas Geradoras e suas Cadeias de Transformação de Energia
+            </h2>
+
+            <p>
+                Acompanhe abaixo como cada usina opera, qual é a sequência de transformações de energia e quais são suas principais características:
+            </p>
+
+            <div class="usinas-cards-grid">
+                <!-- 1. Usina Hidrelétrica -->
+                <div class="usina-card" style="border-top-color: #0284c7; grid-column: 1 / -1;">
+                    <div class="usina-card-header">
+                        <h4>1. Usina Hidrelétrica</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_hidreletrica.jpg?v=2" alt="Esquema da Usina Hidrelétrica" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: contain;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Esquema didático da Usina Hidrelétrica</figcaption>
+                        </figure>
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_hidreletrica_real.jpg?v=1" alt="Vista aérea de uma Usina Hidrelétrica real (Itaipu)" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: cover;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Usina Hidrelétrica real (Itaipu Binacional)</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Aproveita o desnível dos rios. Uma barragem represa a água a uma altura \(h\), acumulando energia potencial gravitacional. Ao abrir as comportas, a água desce em alta velocidade pelos condutos forçados e gira as pás da turbina acoplada ao gerador.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #0284c7;">
+                        <strong>Transformação:</strong>
+                        <div class="cadeia-mecanica-wrap">
+                            <div class="chave-mecanica">
+                                <div class="chave-mecanica-topo">
+                                    Potencial Gravitacional (represa) \(\to\) Cinética da água (queda) \(\to\) Cinética de rotação (turbina)
+                                </div>
+                                <span class="chave-mecanica-label">Energia Mecânica</span>
+                            </div>
+                            <div class="destino-eletrica">
+                                <span style="color: #0284c7; font-weight: 700;">&#10230;</span> Energia Elétrica (gerador)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Principal fonte da matriz elétrica brasileira (~60%). Baixo custo operacional, mas exige alagamento de extensas áreas e depende do regime de chuvas.
+                    </div>
+
+                    <!-- Simulador Interativo da Usina Hidrelétrica (copiado do Módulo 1) -->
+                    <div style="margin-top: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; margin-bottom: 10px;">
+                            Simulador Interativo: Usina Hidrelétrica (Corte Técnico da Barragem)
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                            <div style="font-size: 0.98rem; color: #0f172a;">
+                                \(h = \) <strong id="lbl-mod2-hidro-h">100</strong> \(\text{m}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(\eta = \) <strong id="lbl-mod2-hidro-eta">90</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(P_{\text{elétrica}} = \) <strong id="lbl-mod2-hidro-pelec" style="color: #2563eb;">18.0</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(g = 10\text{ N/kg}\)
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; max-width: 340px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-hidro-q" style="font-size: 0.88rem; font-weight: 700; color: #1e3a8a; white-space: nowrap;">
+                                    Vazão \(Q\): <span id="val-mod2-hidro-q" style="color: #2563eb; font-family: monospace; font-size: 0.96rem;">20.0</span> \(\text{m}^3/\text{s}\)
+                                </label>
+                                <input type="range" id="slider-mod2-hidro-q" min="10" max="40" value="20" step="1" style="flex: 1; accent-color: #2563eb; cursor: pointer;">
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; min-width: 200px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-hidro-h" style="font-size: 0.88rem; font-weight: 700; color: #1e3a8a; white-space: nowrap;">
+                                    Altura \(h\): <span id="val-mod2-hidro-h" style="color: #2563eb; font-family: monospace; font-size: 0.96rem;">100</span> \(\text{m}\)
+                                </label>
+                                <input type="range" id="slider-mod2-hidro-h" min="50" max="150" value="100" step="5" style="flex: 1; accent-color: #2563eb; cursor: pointer;">
+                            </div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                            <canvas id="canvas-mod2-hidro" style="width: 100%; height: 350px; display: block;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Usina Eólica -->
+                <div class="usina-card" style="border-top-color: #0ea5e9; grid-column: 1 / -1;">
+                    <div class="usina-card-header">
+                        <h4>2. Usina Eólica</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_eolica.jpg?v=2" alt="Esquema da Usina Eólica" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: contain;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Esquema didático da Turbina Eólica</figcaption>
+                        </figure>
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_eolica_real.jpg?v=1" alt="Parque eólico real com aerogeradores" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: cover;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Parque Eólico real</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Utiliza grandes aerogeradores instalados em regiões de ventos constantes. O movimento das massas de ar empurra as pás aerodinâmicas do rotor, cujo giro é transmitido (por um multiplicador de velocidade ou eixo direto) ao gerador elétrico no alto da torre.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #0ea5e9;">
+                        <strong>Transformação:</strong>
+                        <div class="cadeia-mecanica-wrap">
+                            <div class="chave-mecanica">
+                                <div class="chave-mecanica-topo">
+                                    Cinética dos ventos (ar) \(\to\) Cinética de rotação (pás/rotor)
+                                </div>
+                                <span class="chave-mecanica-label">Energia Mecânica</span>
+                            </div>
+                            <div class="destino-eletrica">
+                                <span style="color: #0284c7; font-weight: 700;">&#10230;</span> Energia Elétrica (gerador)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Fonte limpa que não consome água nem emite poluentes. Contudo, é intermitente (depende da velocidade do vento), gera ruído sonoro local e pode interferir na rota de aves.
+                    </div>
+
+                    <!-- Simulador Interativo da Usina Eólica (copiado do Módulo 1) -->
+                    <div style="margin-top: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; margin-bottom: 10px;">
+                            Simulador Interativo: Turbina Eólica (Pás Giratórias + Nacele + Consumidor)
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                            <div style="font-size: 0.98rem; color: #0f172a;">
+                                \(v_{\text{vento}} = \) <strong id="lbl-mod2-eolica-vel">11.0</strong> \(\text{m/s}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(C_p = \) <strong id="lbl-mod2-eolica-cp">45</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(P_{\text{elétrica}} = \) <strong id="lbl-mod2-eolica-pelec" style="color: #0284c7;">2.5</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <span style="font-size: 0.92rem; color: #475569;">Casas: <strong id="lbl-mod2-eolica-casas" style="color: #16a34a;">~3.300</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: system-ui, sans-serif;">
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Regime de Vento:</span>
+                                <button class="mod2-eolica-mode-btn" data-vel="6" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Brisa (6 m/s)</button>
+                                <button class="mod2-eolica-mode-btn active" data-vel="11" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Nominal (11 m/s)</button>
+                                <button class="mod2-eolica-mode-btn" data-vel="16" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Vento Forte (16 m/s)</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; max-width: 340px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-eolica-vel" style="font-size: 0.88rem; font-weight: 700; color: #0284c7; white-space: nowrap;">
+                                    Velocidade do Vento: <span id="val-mod2-eolica-vel" style="color: #0284c7; font-family: monospace; font-size: 0.96rem;">11.0</span> m/s
+                                </label>
+                                <input type="range" id="slider-mod2-eolica-vel" min="0" max="22" value="11" step="0.5" style="flex: 1; accent-color: #0284c7; cursor: pointer;">
+                            </div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                            <canvas id="canvas-mod2-eolica" style="width: 100%; height: 380px; display: block;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Painel Solar Fotovoltaico -->
+                <div class="usina-card" style="border-top-color: #eab308; grid-column: 1 / -1;">
+                    <div class="usina-card-header">
+                        <h4>3. Painel Solar Fotovoltaico</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_fotovoltaica.jpg?v=2" alt="Esquema do Painel Solar Fotovoltaico" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: contain;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Esquema didático do Painel Solar Fotovoltaico</figcaption>
+                        </figure>
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_fotovoltaica_real.jpg?v=1" alt="Casa real com painéis solares fotovoltaicos instalados no telhado" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: cover;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Painéis fotovoltaicos reais instalados no telhado</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Baseia-se no <strong>efeito fotovoltaico</strong> em materiais semicondutores (como o silício). Quando os fótons da luz solar atingem as células fotovoltaicas, transferem energia aos elétrons do material, criando uma corrente elétrica contínua que passa por um inversor para alimentar a rede.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #eab308;">
+                        <strong>Transformação:</strong> Energia Luminosa / Radiante (Sol) \(\to\) Energia Elétrica (conversão direta, sem turbina).
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Pode ser instalada em telhados (geração distribuída) ou em grandes usinas solares. Não faz barulho nem emite gases, mas não gera à noite e depende da insolação.
+                    </div>
+
+                    <!-- Simulador Interativo do Painel Solar Fotovoltaico -->
+                    <div style="margin-top: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; margin-bottom: 10px;">
+                            Simulador Interativo: Sistema Fotovoltaico Residencial (Painel + Inversor + Medidor Bidirecional + Rede Elétrica)
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                            <div style="font-size: 0.98rem; color: #0f172a;">
+                                \(G = \) <strong id="lbl-mod2-foto-irrad">1000</strong> \(\text{W/m}^2\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(\eta = \) <strong id="lbl-mod2-foto-eta">22</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(P_{\text{gerada}} = \) <strong id="lbl-mod2-foto-pelec" style="color: #b45309;">5.0</strong> \(\text{kW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(P_{\text{consumo}} = \) <strong id="lbl-mod2-foto-cons" style="color: #475569;">1.5</strong> \(\text{kW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <span style="font-size: 0.92rem; color: #475569;">Saldo: <strong id="lbl-mod2-foto-saldo" style="color: #16a34a;">+3.5 kW (exporta p/ rede)</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: system-ui, sans-serif;">
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Insolação:</span>
+                                <button class="mod2-foto-mode-btn active" data-irrad="1000" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Sol Pleno (1000 W/m²)</button>
+                                <button class="mod2-foto-mode-btn" data-irrad="450" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Nublado (450 W/m²)</button>
+                                <button class="mod2-foto-mode-btn" data-irrad="0" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Noite (0 W/m² - Sem Geração)</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; max-width: 340px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-foto-irrad" style="font-size: 0.88rem; font-weight: 700; color: #b45309; white-space: nowrap;">
+                                    Irradiância Solar: <span id="val-mod2-foto-irrad" style="color: #b45309; font-family: monospace; font-size: 0.96rem;">1000</span> W/m²
+                                </label>
+                                <input type="range" id="slider-mod2-foto-irrad" min="0" max="1100" value="1000" step="25" style="flex: 1; accent-color: #eab308; cursor: pointer;">
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; max-width: 340px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-foto-cons" style="font-size: 0.88rem; font-weight: 700; color: #475569; white-space: nowrap;">
+                                    Consumo da Casa: <span id="val-mod2-foto-cons" style="color: #475569; font-family: monospace; font-size: 0.96rem;">1.5</span> kW
+                                </label>
+                                <input type="range" id="slider-mod2-foto-cons" min="0.2" max="6" value="1.5" step="0.1" style="flex: 1; accent-color: #64748b; cursor: pointer;">
+                            </div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                            <canvas id="canvas-mod2-foto" style="width: 100%; height: 380px; display: block;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Usina Heliotérmica -->
+                <div class="usina-card" style="border-top-color: #f97316; grid-column: 1 / -1;">
+                    <div class="usina-card-header">
+                        <h4>4. Usina Heliotérmica</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_heliotermica.svg?v=13" alt="Esquema da Usina Heliotérmica" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: contain;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Esquema didático da Usina Heliotérmica</figcaption>
+                        </figure>
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_heliotermica_real.jpg?v=1" alt="Vista aérea de uma Usina Heliotérmica real com torre central e campo circular de helióstatos" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: cover;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Usina Heliotérmica real (Torre Central)</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Diferente do painel fotovoltaico, a usina heliotérmica (ou solar térmica concentrada) usa centenas de espelhos (heliostatos ou calhas parabólicas) para refletir e concentrar a luz do Sol em um receptor central. O intenso calor aquece um fluido e produz vapor em alta pressão para girar uma turbina.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #f97316;">
+                        <strong>Transformação:</strong> Energia Luminosa/Radiante \(\to\) Energia Térmica (calor concentrado) \(\to\) Energia Mecânica (turbina a vapor) \(\to\) Energia Elétrica.
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Permite armazenar calor em tanques de sais fundidos para continuar gerando eletricidade após o pôr do sol. Por operar em regiões áridas e desertos, utiliza <strong>resfriamento a seco (Dry Cooling)</strong> com radiadores aletados e grandes ventiladores, condensando o vapor em circuito 100% fechado sem consumir água de rios ou lagos.
+                    </div>
+
+                    <!-- Simulador Interativo da Usina Heliotérmica (copiado do Módulo 1) -->
+                    <div style="margin-top: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; margin-bottom: 10px;">
+                            Simulador Interativo: Usina Heliotérmica (Helióstatos + Torre de Sais + Turbina a Vapor)
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                            <div style="font-size: 0.98rem; color: #0f172a;">
+                                \(DNI = \) <strong id="lbl-mod2-helio-dni">950</strong> \(\text{W/m}^2\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(T_{\text{sais}} = \) <strong id="lbl-mod2-helio-tsais" style="color: #ea580c;">565</strong>\(^\circ\text{C}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(P_{\text{elétrica}} = \) <strong id="lbl-mod2-helio-pelec" style="color: #d97706;">50.0</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <span style="font-size: 0.92rem; color: #475569;">Tanque Sais: <strong id="lbl-mod2-helio-storage" style="color: #059669;">8.5 h (85%)</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: system-ui, sans-serif;">
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Condição Solar:</span>
+                                <button class="mod2-helio-mode-btn active" data-dni="950" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Sol Pleno (950 W/m²)</button>
+                                <button class="mod2-helio-mode-btn" data-dni="450" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Nublado (450 W/m²)</button>
+                                <button class="mod2-helio-mode-btn" data-dni="0" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Noite (0 W/m² - Tanque Ativo)</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; max-width: 340px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-helio-dni" style="font-size: 0.88rem; font-weight: 700; color: #d97706; white-space: nowrap;">
+                                    Radiação Direta (DNI): <span id="val-mod2-helio-dni" style="color: #d97706; font-family: monospace; font-size: 0.96rem;">950</span> W/m²
+                                </label>
+                                <input type="range" id="slider-mod2-helio-dni" min="0" max="1100" value="950" step="25" style="flex: 1; accent-color: #d97706; cursor: pointer;">
+                            </div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                            <canvas id="canvas-mod2-helio" style="width: 100%; height: 380px; display: block;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Usina Termoelétrica -->
+                <div class="usina-card" style="border-top-color: #ef4444; grid-column: 1 / -1;">
+                    <div class="usina-card-header">
+                        <h4>5. Usina Termoelétrica</h4>
+                        <span class="badge-fonte badge-mista">Fóssil (Não Renov.) / Biomassa (Renov.)</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_termoeletrica.jpg?v=1" alt="Esquema da Usina Termoelétrica" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: contain;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Esquema didático da Usina Termoelétrica</figcaption>
+                        </figure>
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_termoeletrica_real.jpg?v=1" alt="Fotografia de uma Usina Termoelétrica real com chaminés e torres de resfriamento" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: cover;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Usina Termoelétrica real</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Realiza a queima (combustão) de um combustível em uma fornalha para aquecer água em uma caldeira, transformando-a em vapor sob altíssima pressão. O jato de vapor gira as pás da turbina acoplada ao gerador elétrico e depois é resfriado no condensador.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #ef4444;">
+                        <strong>Transformação:</strong> Energia Química (combustível) \(\to\) Energia Térmica (caldeira/vapor) \(\to\) Energia Mecânica (turbina) \(\to\) Energia Elétrica.
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Não depende do clima, servindo como segurança energética em épocas de seca. Quando usa carvão, óleo ou gás natural, é <strong>não renovável</strong> e emite \(\text{CO}_2\); quando usa <strong>biomassa</strong> (bagaço de cana), é <strong>renovável</strong>.
+                    </div>
+
+                    <!-- Simulador Interativo da Usina Termoelétrica (copiado do Módulo 1) -->
+                    <div style="margin-top: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; margin-bottom: 10px;">
+                            Simulador Interativo: Usina Termoelétrica (Combustão + Caldeira a Vapor + Conservação)
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                            <div style="font-size: 0.98rem; color: #0f172a;">
+                                \(P_{\text{térmica}} = \) <strong id="lbl-mod2-termo-pterm">100</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(\eta = \) <strong id="lbl-mod2-termo-eta">38</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(P_{\text{elétrica}} = \) <strong id="lbl-mod2-termo-pelec" style="color: #b91c1c;">38.0</strong> \(\text{MW}\)
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: system-ui, sans-serif;">
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Combustível:</span>
+                                <button class="mod2-fuel-type-btn active" data-fuel="carvao" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Carvão (38%)</button>
+                                <button class="mod2-fuel-type-btn" data-fuel="petroleo" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Petróleo (40%)</button>
+                                <button class="mod2-fuel-type-btn" data-fuel="gas" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Gás Natural (44%)</button>
+                                <button class="mod2-fuel-type-btn" data-fuel="biomassa" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Biomassa (32%)</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; max-width: 340px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-termo-pterm" style="font-size: 0.88rem; font-weight: 700; color: #b91c1c; white-space: nowrap;">
+                                    Potência Térmica: <span id="val-mod2-termo-pterm" style="color: #b91c1c; font-family: monospace; font-size: 0.96rem;">100</span> MW
+                                </label>
+                                <input type="range" id="slider-mod2-termo-pterm" min="50" max="250" value="100" step="10" style="flex: 1; accent-color: #dc2626; cursor: pointer;">
+                            </div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                            <canvas id="canvas-mod2-termo" style="width: 100%; height: 380px; display: block;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Usina Nuclear (Termonuclear) -->
+                <div class="usina-card" style="border-top-color: #8b5cf6; grid-column: 1 / -1;">
+                    <div class="usina-card-header">
+                        <h4>6. Usina Nuclear</h4>
+                        <span class="badge-fonte badge-nao-renovavel">Não Renovável</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_nuclear.jpg?v=3" alt="Esquema da Usina Nuclear" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: contain;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Esquema didático da Usina Nuclear</figcaption>
+                        </figure>
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_nuclear_real.jpg?v=1" alt="Fotografia de uma Usina Nuclear real com torres de resfriamento" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: cover;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Usina Nuclear real</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Funciona como uma usina térmica a vapor, mas sem queima de combustível: o calor vem da <strong>fissão nuclear controlada</strong> de átomos de Urânio-235 dentro do vaso do reator. Esse calor aquece a água para gerar vapor em alta pressão, que gira a turbina e aciona o gerador.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #8b5cf6;">
+                        <strong>Transformação:</strong> Energia Nuclear (fissão do urânio) \(\to\) Energia Térmica (calor/vapor) \(\to\) Energia Mecânica (turbina) \(\to\) Energia Elétrica.
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Altíssima densidade energética, funciona 24h por dia e não emite gases do efeito estufa. Os pontos críticos são o armazenamento do lixo radioativo e o rigoroso controle de segurança.
+                    </div>
+                </div>
+
+                <!-- 7. Usina Geotérmica -->
+                <div class="usina-card" style="border-top-color: #10b981; grid-column: 1 / -1;">
+                    <div class="usina-card-header">
+                        <h4>7. Usina Geotérmica</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_geotermica.jpg?v=3" alt="Esquema da Usina Geotérmica" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: contain;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Esquema didático da Usina Geotérmica</figcaption>
+                        </figure>
+                        <figure style="margin: 0; display: flex; flex-direction: column;">
+                            <img src="../imagens/usina_geotermica_real.jpg?v=1" alt="Fotografia de uma Usina Geotérmica real com tubulações e chaminés de vapor" class="usina-card-img" style="height: 245px; margin-bottom: 6px; object-fit: cover;">
+                            <figcaption style="text-align: center; font-size: 0.8rem; color: #64748b; font-weight: 600;">Usina Geotérmica real</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Aproveita o calor natural proveniente do interior da Terra (magma e rochas subterrâneas aquecidas). Tubulações profundas extraem o vapor subterrâneo (ou injetam água para vaporizar nas rochas quentes), que sobe com pressão suficiente para girar a turbina e o gerador.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #10b981;">
+                        <strong>Transformação:</strong> Energia Térmica (calor interno da Terra) \(\to\) Energia Mecânica (cinética de rotação na turbina a vapor) \(\to\) Energia Elétrica.
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Geração contínua (não depende do clima), mas restrita geograficamente a regiões com atividade tectônica/vulcânica próxima à superfície (como Islândia, Nova Zelândia e partes dos EUA).
+                    </div>
+
+                    <!-- Simulador Interativo da Usina Geotérmica (copiado do Módulo 1) -->
+                    <div style="margin-top: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);">
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #1e3a8a; margin-bottom: 10px;">
+                            Simulador Interativo: Usina Geotérmica (Ciclo Flash + Poço de Injeção + Magma)
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; font-family: Georgia, 'Times New Roman', serif;">
+                            <div style="font-size: 0.98rem; color: #0f172a;">
+                                \(P_{\text{térmica}} = \) <strong id="lbl-mod2-geotermo-pterm">100</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(\eta = \) <strong id="lbl-mod2-geotermo-eta">15</strong>\(\%\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(P_{\text{elétrica}} = \) <strong id="lbl-mod2-geotermo-pelec" style="color: #059669;">15.0</strong> \(\text{MW}\) &nbsp;&nbsp;|&nbsp;&nbsp;
+                                \(T_{\text{reservatório}} = \) <strong id="lbl-mod2-geotermo-temp">240</strong> \(^\circ\text{C}\)
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: system-ui, sans-serif;">
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">Tecnologia:</span>
+                                <button class="mod2-geo-mode-btn active" data-geo="flash" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Flash Steam (15%)</button>
+                                <button class="mod2-geo-mode-btn" data-geo="dry" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Vapor Seco (20%)</button>
+                                <button class="mod2-geo-mode-btn" data-geo="binary" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Ciclo Binário (10%)</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; max-width: 340px; font-family: system-ui, sans-serif;">
+                                <label for="slider-mod2-geotermo-pterm" style="font-size: 0.88rem; font-weight: 700; color: #059669; white-space: nowrap;">
+                                    Potência Térmica: <span id="val-mod2-geotermo-pterm" style="color: #059669; font-family: monospace; font-size: 0.96rem;">100</span> MW
+                                </label>
+                                <input type="range" id="slider-mod2-geotermo-pterm" min="40" max="160" value="100" step="10" style="flex: 1; accent-color: #059669; cursor: pointer;">
+                            </div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                            <canvas id="canvas-mod2-geotermo" style="width: 100%; height: 380px; display: block;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. Usina Maremotriz (Barragem de Maré) -->
+                <div class="usina-card" style="border-top-color: #0d9488;">
+                    <div class="usina-card-header">
+                        <h4>8. Usina Maremotriz (Barragem de Maré)</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <img src="../imagens/usina_maremotriz_barragem.jpg?v=1" alt="Esquema da Usina Maremotriz por Barragem" class="usina-card-img">
+                    <p>
+                        Aproveita a atração gravitacional periódica que a Lua e o Sol exercem sobre a massa dos oceanos. Uma barragem de concreto com comportas móveis é construída fechando a foz de uma baía ou estuário. Quando a maré sobe (preamar), a água enche a bacia represada; na maré baixa (baixa-mar), a água acumulada é liberada passando por <strong>turbinas hidráulicas reversíveis (tipo bulbo)</strong>, gerando eletricidade tanto na entrada quanto na saída da maré.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #0d9488;">
+                        <strong>Transformação:</strong>
+                        <div class="cadeia-mecanica-wrap">
+                            <div class="chave-mecanica">
+                                <div class="chave-mecanica-topo">
+                                    Potencial Gravitacional (desnível das marés) \(\to\) Cinética da água \(\to\) Cinética de rotação (turbina bulbo)
+                                </div>
+                                <span class="chave-mecanica-label">Energia Mecânica</span>
+                            </div>
+                            <div class="destino-eletrica">
+                                <span style="color: #0284c7; font-weight: 700;">&#10230;</span> Energia Elétrica (gerador)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Operação 100% previsível com base no calendário astronômico (ex.: Usina de La Rance, França). Em contrapartida, exige estuários com grande amplitude de maré (\(\Delta h \ge 5\text{ m}\)), tem altíssimo custo de engenharia civil e bloqueia o trânsito de peixes e sedimentos costeiros.
+                    </div>
+                </div>
+
+                <!-- 9. Usina Maremotriz (Corrente Submarina) -->
+                <div class="usina-card" style="border-top-color: #0284c7;">
+                    <div class="usina-card-header">
+                        <h4>9. Usina Maremotriz (Corrente Submarina)</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <img src="../imagens/usina_maremotriz_corrente.jpg?v=1" alt="Esquema da Usina Maremotriz por Corrente Submarina" class="usina-card-img">
+                    <p>
+                        Funciona como um <strong>"aerogerador submarino"</strong>: rotores hidrodinâmicos de 2 ou 3 pás são fixados no leito rochoso do mar em estreitos, canais e passagens oceânicas de fortes correntes de maré (*Tidal Stream*). Como a água do mar é cerca de <strong>\(830\text{ vezes mais densa}\) que o ar</strong>, uma corrente de maré moderada de \(2\text{ a }3\text{ m/s}\) gera um torque e uma densidade de potência gigantescos, sem necessidade de construir nenhuma barragem.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #0284c7;">
+                        <strong>Transformação:</strong>
+                        <div class="cadeia-mecanica-wrap">
+                            <div class="chave-mecanica">
+                                <div class="chave-mecanica-topo">
+                                    Cinética das correntes submarinas \(\to\) Cinética de rotação (rotor subaquático)
+                                </div>
+                                <span class="chave-mecanica-label">Energia Mecânica</span>
+                            </div>
+                            <div class="destino-eletrica">
+                                <span style="color: #0284c7; font-weight: 700;">&#10230;</span> Energia Elétrica (gerador)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Não precisa de barragens, tem impacto visual nulo da superfície e preserva a circulação hídrica dos canais (ex.: Usina MeyGen, Escócia). Os principais desafios são a alta complexidade da manutenção subaquática profunda e o combate à corrosão salina e incrustações marinhas.
+                    </div>
+                </div>
+
+                <!-- 10. Usina Undimotriz (Energia das Ondas) -->
+                <div class="usina-card" style="border-top-color: #f59e0b;">
+                    <div class="usina-card-header">
+                        <h4>10. Usina Undimotriz (Energia das Ondas)</h4>
+                        <span class="badge-fonte badge-renovavel">Renovável</span>
+                    </div>
+
+                    <img src="../imagens/usina_undimotriz.svg?v=1" alt="Esquema da Usina Undimotriz de Ondas (Porto do Pecém - CE)" class="usina-card-img">
+                    <p>
+                        Diferente das marés (causadas pela gravidade da Lua), as <strong>ondas oceânicas</strong> são geradas pela fricção dos ventos na superfície do mar (energia solar indireta). Na tecnologia do <strong>Porto do Pecém (Ceará)</strong>, grandes boias circulares (25 toneladas) oscilam com as ondas e acionam <strong>braços mecânicos curvados</strong>. Esses braços movimentam bombas hidráulicas que injetam água em uma <strong>câmara hiperbárica</strong>; o colchão de ar comprimido atua como uma mola pneumática, estabilizando o fluxo a uma pressão equivalente a \(400\text{ metros}\) de queda d'água, disparando um jato contínuo sobre uma <strong>turbina Pelton</strong> acoplada ao gerador elétrico.
+                    </p>
+                    <div class="cadeia-box" style="border-left-color: #f59e0b;">
+                        <strong>Transformação:</strong>
+                        <div class="cadeia-mecanica-wrap">
+                            <div class="chave-mecanica">
+                                <div class="chave-mecanica-topo">
+                                    Cinética e Potencial das ondas \(\to\) Potencial elástica/pressão (câmara hiperbárica) \(\to\) Cinética de rotação (turbina Pelton)
+                                </div>
+                                <span class="chave-mecanica-label">Energia Mecânica</span>
+                            </div>
+                            <div class="destino-eletrica">
+                                <span style="color: #0284c7; font-weight: 700;">&#10230;</span> Energia Elétrica (gerador)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="impactos-box">
+                        <strong>Destaques:</strong> Tecnologia 100% brasileira desenvolvida pela COPPE/UFRJ, pioneira na América Latina. Não requer alagamento de terras e utiliza a câmara hiperbárica para transformar ondas irregulares em geração elétrica contínua e suave. O desafio é a manutenção contra a salinidade e ressacas marinhas.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 4: TABELA COMPARATIVA SÍNTESE            -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                4. Síntese Comparativa das Usinas Geradoras
+            </h2>
+
+            <div style="overflow-x: auto; margin: 1.5rem 0;">
+                <table style="width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                    <thead style="background: #f1f5f9; color: #1e293b; text-align: left; font-size: 0.88rem;">
+                        <tr>
+                            <th style="padding: 12px 14px; border-bottom: 2px solid #cbd5e1;">Tipo de Usina</th>
+                            <th style="padding: 12px 14px; border-bottom: 2px solid #cbd5e1;">Fonte Primária</th>
+                            <th style="padding: 12px 14px; border-bottom: 2px solid #cbd5e1;">Classificação</th>
+                            <th style="padding: 12px 14px; border-bottom: 2px solid #cbd5e1;">Cadeia de Transformação Principal</th>
+                            <th style="padding: 12px 14px; border-bottom: 2px solid #cbd5e1;">Usa Turbina?</th>
+                        </tr>
+                    </thead>
+                    <tbody style="font-size: 0.88rem; color: #334155;">
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Hidrelétrica</td>
+                            <td style="padding: 11px 14px;">Água represada (rios)</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;"><strong>Mecânica</strong> (Potencial Gravitacional \(\to\) Cinética da água \(\to\) Cinética de rotação) \(\to\) <strong>Elétrica</strong></td>
+                            <td style="padding: 11px 14px;">Sim (Hidráulica)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9; background: #fafafa;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Eólica</td>
+                            <td style="padding: 11px 14px;">Vento (massas de ar)</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;"><strong>Mecânica</strong> (Cinética dos ventos \(\to\) Cinética de rotação) \(\to\) <strong>Elétrica</strong></td>
+                            <td style="padding: 11px 14px;">Sim (Pás eólicas)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Solar Fotovoltaica</td>
+                            <td style="padding: 11px 14px;">Luz do Sol (fótons)</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;">Luminosa / Radiante \(\to\) Elétrica (direta)</td>
+                            <td style="padding: 11px 14px; color: #b45309; font-weight: 700;">Não (Semicondutor)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9; background: #fafafa;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Heliotérmica</td>
+                            <td style="padding: 11px 14px;">Radiação solar concentrada</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;">Luminosa \(\to\) Térmica \(\to\) Mecânica \(\to\) Elétrica</td>
+                            <td style="padding: 11px 14px;">Sim (A vapor)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Termoelétrica</td>
+                            <td style="padding: 11px 14px;">Carvão, gás, óleo ou biomassa</td>
+                            <td style="padding: 11px 14px; color: #92400e; font-weight: 600;">Não Renov. (fóssil) / Renov. (biomassa)</td>
+                            <td style="padding: 11px 14px;">Química \(\to\) Térmica \(\to\) Mecânica \(\to\) Elétrica</td>
+                            <td style="padding: 11px 14px;">Sim (A vapor)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9; background: #fafafa;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Termonuclear</td>
+                            <td style="padding: 11px 14px;">Urânio-235 enriquecido</td>
+                            <td style="padding: 11px 14px; color: #991b1b; font-weight: 600;">Não Renovável</td>
+                            <td style="padding: 11px 14px;">Nuclear \(\to\) Térmica \(\to\) Mecânica \(\to\) Elétrica</td>
+                            <td style="padding: 11px 14px;">Sim (A vapor)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Geotérmica</td>
+                            <td style="padding: 11px 14px;">Calor interno da Terra</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;">Térmica subterrânea \(\to\) Mecânica \(\to\) Elétrica</td>
+                            <td style="padding: 11px 14px;">Sim (A vapor)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9; background: #fafafa;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Maremotriz (Barragem)</td>
+                            <td style="padding: 11px 14px;">Desnível de maré (gravidade Lua/Sol)</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;"><strong>Mecânica</strong> (Potencial Gravitacional \(\to\) Cinética da água \(\to\) Cinética de rotação) \(\to\) <strong>Elétrica</strong></td>
+                            <td style="padding: 11px 14px;">Sim (Turbina hidráulica bulbo)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Maremotriz (Corrente Submarina)</td>
+                            <td style="padding: 11px 14px;">Correntes marinhas de maré</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;"><strong>Mecânica</strong> (Cinética da corrente \(\to\) Cinética de rotação) \(\to\) <strong>Elétrica</strong></td>
+                            <td style="padding: 11px 14px;">Sim (Rotor hidrodinâmico submarino)</td>
+                        </tr>
+                        <tr style="background: #fafafa;">
+                            <td style="padding: 11px 14px; font-weight: bold; color: #1e3a8a;">Undimotriz (Ondas)</td>
+                            <td style="padding: 11px 14px;">Ondas na superfície do mar</td>
+                            <td style="padding: 11px 14px; color: #166534; font-weight: 600;">Renovável</td>
+                            <td style="padding: 11px 14px;"><strong>Mecânica</strong> (Cinética e Potencial das ondas \(\to\) Pressão hidráulica \(\to\) Cinética de rotação) \(\to\) <strong>Elétrica</strong></td>
+                            <td style="padding: 11px 14px;">Sim (Turbina Pelton hidráulica)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 6: QUESTIONÁRIO AVALIADO POR IA          -->
+            <!-- ============================================== -->
+            <!-- (oculto temporariamente para publicação)
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2.5rem;">
+                6. Exercícios Formativos e Avaliação por IA
+            </h2>
+
+            <p>
+                Responda às questões abaixo aplicando os conceitos de fontes renováveis e não renováveis e as cadeias de transformação de energia das usinas:
+            </p>
+
+            <div class="quiz-container" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; margin: 1.5rem 0;">
+                <div class="question" style="margin-bottom: 20px;">
+                    <p style="font-weight: bold; color: #1e293b; margin-bottom: 8px;">
+                        Questão 1 (Fontes Renováveis, Não Renováveis e Impactos):
+                    </p>
+                    <p style="font-size: 0.95rem; color: #475569; margin-bottom: 8px;">
+                        Diferencie fontes de energia renováveis de não renováveis, cite dois exemplos de cada e explique por que uma usina hidrelétrica, apesar de utilizar uma fonte renovável, ainda provoca impactos socioambientais importantes.
+                    </p>
+                    <textarea id="q1_e_m2_ans" rows="4" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box;" placeholder="Explique a diferença entre renováveis e não renováveis, dê exemplos e comente os impactos do reservatório de uma hidrelétrica..."></textarea>
+                </div>
+
+                <div class="question" style="margin-bottom: 20px;">
+                    <p style="font-weight: bold; color: #1e293b; margin-bottom: 8px;">
+                        Questão 2 (Painel Solar Fotovoltaico vs. Usina Heliotérmica):
+                    </p>
+                    <p style="font-size: 0.95rem; color: #475569; margin-bottom: 8px;">
+                        Compare o princípio de funcionamento de um Painel Solar Fotovoltaico com o de uma Usina Heliotérmica (Solar Concentrada), indicando as transformações de energia em cada caso e qual deles utiliza turbina e gerador.
+                    </p>
+                    <textarea id="q2_e_m2_ans" rows="4" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box;" placeholder="Compare a conversão direta nos painéis fotovoltaicos com o uso de espelhos, calor e turbina a vapor na heliotérmica..."></textarea>
+                </div>
+
+                <div class="question" style="margin-bottom: 20px;">
+                    <p style="font-weight: bold; color: #1e293b; margin-bottom: 8px;">
+                        Questão 3 (Termoelétrica, Nuclear e Geotérmica):
+                    </p>
+                    <p style="font-size: 0.95rem; color: #475569; margin-bottom: 8px;">
+                        Analise o funcionamento das usinas Termoelétrica, Termonuclear (Nuclear) e Geotérmica: qual é a diferença na fonte inicial de energia de cada uma e qual é o processo físico que todas elas têm em comum para produzir eletricidade?
+                    </p>
+                    <textarea id="q3_e_m2_ans" rows="4" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box;" placeholder="Identifique a energia inicial de cada uma (química, nuclear e térmica da Terra) e a etapa comum do vapor girando a turbina e o gerador..."></textarea>
+                </div>
+
+                <button class="quiz-btn btn btn-primary" style="padding: 10px 24px; font-weight: bold; font-size: 1rem; cursor: pointer;">
+                    Salvar / Atualizar Respostas
+                </button>
+                <p id="msg_energia_m2" class="status-msg" style="display: none; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 0.95rem; line-height: 1.5;"></p>
+            </div>
+            -->
+
+        </section>
+    </div>
+
+    <!-- Navegação de Módulos (Anterior / Início / Próximo) -->
+    <div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+        <div id="module-navigation"></div>
+    </div>
+</div>
+
+<script src="../js/components.js?v=8"></script>
+<script src="../js/simuladores/energia/mod2_hidreletrica.js?v=1"></script>
+<script src="../js/simuladores/energia/mod2_eolica.js?v=1"></script>
+<script src="../js/simuladores/energia/mod2_fotovoltaica.js?v=2"></script>
+<script src="../js/simuladores/energia/mod2_termoeletrica.js?v=1"></script>
+<script src="../js/simuladores/energia/mod2_geotermica.js?v=1"></script>
+<script src="../js/simuladores/energia/mod2_heliotermica.js?v=1"></script>
+<script type="module" src="../js/avaliador_ia.js"></script>
+<script src="../js/questionarios.js?v=6"></script>
+
+</body>
+</html>

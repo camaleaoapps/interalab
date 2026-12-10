@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="soilT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c29b61"/><stop offset="100%" stop-color="#8c6239"/>
+    </linearGradient>
+    <linearGradient id="hillBT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#84cc16"/><stop offset="100%" stop-color="#65a30d"/>
+    </linearGradient>
+    <linearGradient id="hillFT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a3e635"/><stop offset="100%" stop-color="#65a30d"/>
+    </linearGradient>
+    <radialGradient id="fireT" cx="50%" cy="70%" r="60%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </radialGradient>
+  </defs>
+
+  <!-- CÉU, NUVENS E COLINAS -->
+  <rect x="0" y="0" width="800" height="420" fill="url(#skyT)"/>
+  <g fill="#ffffff" opacity="0.85">
+    <path d="M 300 60 Q 312 44 332 48 Q 348 34 370 45 Q 388 47 388 60 Z"/>
+    <path d="M 560 50 Q 572 36 590 40 Q 608 28 628 41 Q 645 42 645 54 Z"/>
+  </g>
+  <path d="M 0 320 Q 180 265 390 305 T 800 285 L 800 410 L 0 410 Z" fill="url(#hillBT)"/>
+  <path d="M 0 355 Q 260 315 520 345 T 800 340 L 800 415 L 0 415 Z" fill="url(#hillFT)"/>
+
+  <!-- Cidade à direita -->
+  <g stroke="#64748b" stroke-width="1">
+    <rect x="720" y="255" width="32" height="65" fill="#f1f5f9"/>
+    <rect x="756" y="270" width="28" height="50" fill="#e2e8f0"/>
+    <g fill="#f59e0b" stroke="none">
+      <rect x="726" y="263" width="6" height="6"/><rect x="738" y="263" width="6" height="6"/>
+      <rect x="726" y="275" width="6" height="6"/><rect x="738" y="275" width="6" height="6"/>
+      <rect x="762" y="278" width="6" height="6"/><rect x="772" y="278" width="6" height="6"/>
+    </g>
+  </g>
+
+  <!-- SUBSOLO -->
+  <rect x="0" y="405" width="800" height="95" fill="url(#soilT)"/>
+  <path d="M 0 405 L 800 405" stroke="#78350f" stroke-width="3"/>
+  <g fill="#5c3a21" opacity="0.55">
+    <ellipse cx="45" cy="435" rx="8" ry="4"/><ellipse cx="160" cy="465" rx="11" ry="5"/>
+    <ellipse cx="310" cy="475" rx="12" ry="5"/><ellipse cx="430" cy="450" rx="9" ry="4"/>
+    <ellipse cx="560" cy="470" rx="10" ry="4.5"/><ellipse cx="755" cy="468" rx="11" ry="5"/>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- PÁTIO DE COMBUSTÍVEL (Esquerda)                              -->
+  <!-- ============================================================ -->
+  <polygon points="18,405 50,360 82,405" fill="#1f2937" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="58,405 85,370 112,405" fill="#374151" stroke="#111827" stroke-width="1.5"/>
+  <!-- Esteira alimentando a fornalha -->
+  <line x1="95" y1="385" x2="150" y2="360" stroke="#475569" stroke-width="5"/>
+  <circle cx="98" cy="384" r="4" fill="#94a3b8"/><circle cx="147" cy="361" r="4" fill="#94a3b8"/>
+
+  <!-- ============================================================ -->
+  <!-- CASA DE FORÇA EM CORTE (x=140..600)                          -->
+  <!-- ============================================================ -->
+  <polygon points="140,405 140,205 370,165 600,205 600,405" fill="#9ca3af" stroke="#4b5563" stroke-width="2.5"/>
+  <rect x="150" y="212" width="440" height="185" fill="#d1d5db" stroke="#6b7280" stroke-width="1.5"/>
+
+  <!-- CHAMINÉ (sai do topo da fornalha e atravessa o telhado) -->
+  <rect x="168" y="70" width="30" height="172" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
+  <rect x="168" y="95" width="30" height="10" fill="#f8fafc"/>
+  <rect x="168" y="125" width="30" height="10" fill="#f8fafc"/>
+  <rect x="164" y="64" width="38" height="10" fill="#7f1d1d"/>
+  <!-- Fumaça / gases de combustão -->
+  <g fill="#9ca3af" opacity="0.75">
+    <circle cx="186" cy="52" r="12"/><circle cx="200" cy="38" r="15"/>
+    <circle cx="220" cy="26" r="17"/><circle cx="245" cy="20" r="14"/>
+  </g>
+
+  <!-- FORNALHA (combustão) + CALDEIRA (acima) -->
+  <!-- Caldeira -->
+  <rect x="160" y="242" width="88" height="70" rx="6" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+  <rect x="163" y="245" width="82" height="26" rx="3" fill="#fee2e2"/>
+  <rect x="163" y="271" width="82" height="38" rx="3" fill="#60a5fa"/>
+  <!-- Tubos da caldeira -->
+  <g stroke="#1e3a8a" stroke-width="2">
+    <line x1="178" y1="272" x2="178" y2="308"/><line x1="194" y1="272" x2="194" y2="308"/>
+    <line x1="210" y1="272" x2="210" y2="308"/><line x1="226" y1="272" x2="226" y2="308"/>
+  </g>
+  <!-- Fornalha -->
+  <rect x="160" y="312" width="88" height="62" rx="4" fill="#44403c" stroke="#1c1917" stroke-width="2"/>
+  <rect x="168" y="320" width="72" height="46" rx="3" fill="url(#fireT)"/>
+  <g fill="#fef08a">
+    <path d="M 180 366 Q 176 348 186 336 Q 186 350 194 354 Q 192 340 202 328 Q 204 346 212 352 Q 212 342 220 336 Q 228 352 222 366 Z"/>
+  </g>
+  <!-- Ligação fornalha -> chaminé (duto de gases) -->
+  <rect x="172" y="230" width="22" height="14" fill="#7f1d1d"/>
+
+  <!-- ============================================================ -->
+  <!-- CIRCUITO FECHADO DE VAPOR / ÁGUA                             -->
+  <!-- ============================================================ -->
+  <!-- IDA: vapor do topo da caldeira até a entrada da turbina -->
+  <path d="M 230 242 L 230 226 L 330 226 L 330 258" fill="none" stroke="#475569" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M 230 242 L 230 226 L 330 226 L 330 258" fill="none" stroke="#f87171" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="268,221 278,226 268,231" fill="#ffffff"/>
+  <polygon points="300,221 310,226 300,231" fill="#ffffff"/>
+
+  <!-- TURBINA -->
+  <polygon points="308,264 360,252 360,306 308,294" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+  <line x1="320" y1="262" x2="320" y2="296" stroke="#e2e8f0" stroke-width="2.5"/>
+  <line x1="334" y1="259" x2="334" y2="299" stroke="#e2e8f0" stroke-width="2.5"/>
+  <line x1="348" y1="256" x2="348" y2="302" stroke="#e2e8f0" stroke-width="2.5"/>
+
+  <!-- Exaustão da turbina para o condensador -->
+  <rect x="326" y="300" width="16" height="28" fill="#fca5a5" stroke="#475569" stroke-width="2"/>
+  <polygon points="330,310 338,310 334,318" fill="#b91c1c"/>
+
+  <!-- CONDENSADOR -->
+  <rect x="304" y="326" width="62" height="48" rx="6" fill="#dbeafe" stroke="#334155" stroke-width="2"/>
+  <rect x="306" y="352" width="58" height="20" rx="3" fill="#3b82f6"/>
+  <path d="M 366 340 L 316 340 L 316 352 L 366 352" fill="none" stroke="#0284c7" stroke-width="3"/>
+
+  <!-- RETORNO: água líquida do condensador -> bomba -> base da caldeira -->
+  <path d="M 304 362 L 270 362 L 270 296 L 248 296" fill="none" stroke="#1e3a8a" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M 304 362 L 270 362 L 270 296 L 248 296" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="287" cy="362" r="8" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+  <polygon points="290,358 282,362 290,366" fill="#ffffff"/>
+  <polygon points="265,318 270,308 275,318" fill="#ffffff"/>
+
+  <!-- CIRCUITO DE ÁGUA DE RESFRIAMENTO: condensador <-> torre -->
+  <path d="M 366 340 L 610 340 L 610 330" fill="none" stroke="#0369a1" stroke-width="5"/>
+  <path d="M 366 352 L 622 352 L 622 386 L 640 386" fill="none" stroke="#7dd3fc" stroke-width="5"/>
+
+  <!-- EIXO + GERADOR -->
+  <rect x="360" y="274" width="22" height="10" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="382" y="254" width="58" height="50" rx="5" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+  <rect x="390" y="261" width="42" height="36" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+  <line x1="400" y1="261" x2="400" y2="297" stroke="#fef08a" stroke-width="2"/>
+  <line x1="411" y1="261" x2="411" y2="297" stroke="#fef08a" stroke-width="2"/>
+  <line x1="422" y1="261" x2="422" y2="297" stroke="#fef08a" stroke-width="2"/>
+
+  <!-- Cabos -> TRANSFORMADOR -->
+  <path d="M 423 254 L 423 236 L 498 236 L 498 268" fill="none" stroke="#1e293b" stroke-width="3"/>
+  <rect x="476" y="276" width="54" height="52" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+  <rect x="483" y="284" width="40" height="36" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+  <rect x="484" y="264" width="6" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/>
+  <rect x="500" y="264" width="6" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/>
+  <rect x="516" y="264" width="6" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/>
+
+  <!-- TORRE DE RESFRIAMENTO (fora da casa de força) -->
+  <path d="M 610 405 Q 628 320 618 250 L 690 250 Q 680 320 698 405 Z" fill="#e5e7eb" stroke="#4b5563" stroke-width="2"/>
+  <g fill="#ffffff" opacity="0.9">
+    <circle cx="640" cy="236" r="13"/><circle cx="660" cy="226" r="16"/><circle cx="682" cy="232" r="12"/>
+  </g>
+
+  <!-- TORRE DE TRANSMISSÃO -->
+  <g stroke="#475569" stroke-width="2" fill="none">
+    <polygon points="705,355 715,215 723,215 733,355"/>
+    <line x1="698" y1="232" x2="740" y2="232"/>
+    <line x1="710" y1="260" x2="728" y2="300"/><line x1="728" y1="260" x2="710" y2="300"/>
+  </g>
+  <g stroke="#334155" stroke-width="1.6" fill="none">
+    <path d="M 487 264 Q 600 200 699 232"/>
+    <path d="M 739 232 Q 745 248 740 262"/>
+  </g>
+
+  <!-- RÓTULOS -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="800" fill="#0f172a" text-anchor="middle">
+    <rect x="212" y="54" width="90" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="257" y="68">CHAMINÉ</text>
+
+    <rect x="10" y="414" width="124" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="72" y="428">COMBUSTÍVEL</text>
+
+    <rect x="152" y="378" width="104" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#f97316"/>
+    <text x="204" y="392" fill="#b91c1c">FORNALHA</text>
+
+    <rect x="80" y="266" width="76" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="118" y="280">CALDEIRA</text>
+
+    <rect x="306" y="140" width="128" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="370" y="154">CASA DE FORÇA</text>
+
+    <rect x="244" y="195" width="68" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#f87171"/>
+    <text x="278" y="209" fill="#b91c1c">VAPOR</text>
+
+    <rect x="300" y="232" width="76" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="338" y="246">TURBINA</text>
+
+    <rect x="280" y="378" width="120" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#60a5fa"/>
+    <text x="340" y="392" fill="#1e40af">CONDENSADOR</text>
+
+    <rect x="374" y="308" width="78" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="413" y="322">GERADOR</text>
+
+    <rect x="444" y="334" width="120" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="504" y="348">TRANSFORMADOR</text>
+
+    <rect x="596" y="414" width="190" height="20" rx="7" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8"/>
+    <text x="691" y="428">TORRE DE RESFRIAMENTO</text>
+  </g>
+</svg>

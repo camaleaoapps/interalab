@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Efeitos do Calor - Calor Sensível e Latente</title>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+
+    <style>
+        /* ========================================================= */
+        /* 1. CSS PADRÃO DO MENU LATERAL E CABEÇALHO                 */
+        /* ========================================================= */
+        body { margin: 0; padding: 0; background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        .main-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0px 20px 20px 20px; /* 0px no topo, 20px nos lados e fundo */
+        }
+
+        /* Menu Deslizante */
+        .side-menu {
+            position: fixed; top: 0; left: -300px; width: 280px; height: 100%;
+            background-color: #1e293b; box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+            transition: left 0.3s ease; z-index: 1000; overflow-y: auto; color: white;
+        }
+        .side-menu.active { left: 0; }
+        .menu-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; z-index: 999;
+        }
+        .menu-overlay.active { display: block; }
+        .menu-header { padding: 20px; background-color: #0f172a; border-bottom: 2px solid #3b82f6; }
+        .menu-links { list-style: none; padding: 0; margin: 0; }
+        .menu-links li a { display: block; padding: 15px 20px; color: #cbd5e1; text-decoration: none; border-bottom: 1px solid #334155; transition: background 0.2s; }
+        .menu-links li a:hover { background-color: #3b82f6; color: white; }
+        .close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+
+        /* Cabeçalho da Página */
+        .page-header {
+            display: flex; align-items: center; background-color: #111827;
+            padding: 15px 20px; border-bottom: 2px solid #1f2937; margin-bottom: 0px;
+        }
+        .btn-menu {
+            background-color: #3b82f6; color: white; border: none; padding: 10px 15px;
+            border-radius: 6px; font-weight: bold; cursor: pointer; margin-right: 20px;
+        }
+        .btn-menu:hover { background-color: #2563eb; }
+        .page-header h1 { color: white; margin: 0; font-size: 1.5rem; }
+
+        /* ========================================================= */
+        /* 2. FORMATAÇÃO DE TEXTO DA PÁGINA                          */
+        /* ========================================================= */
+        .main-content h1 { font-size: 2.2rem; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 20px; }
+        .main-content h2 { font-size: 1.6rem; font-weight: 700; color: #0f172a; margin-top: 0px; margin-bottom: 15px; }
+        .main-content p { font-size: 1.05rem; line-height: 1.6; color: #334155; margin-bottom: 0px; }
+        .bloco-destaque { background-color: #eff6ff; border-left: 4px solid #2563eb; padding: 20px; border-radius: 4px; font-size: 1rem; line-height: 1.6; color: #1e293b; margin-bottom: 30px; }
+
+        /* ========================================================= */
+        /* 3. CSS OBRIGATÓRIO DOS SIMULADORES (INTACTO)              */
+        /* ========================================================= */
+        .container-simulador-escuro { background-color: #0a0f1d; border-radius: 12px; padding: 28px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2); margin-bottom: 30px; margin-top: 40px; }
+        .titulo-simulador { font-size: 1.4rem; font-weight: 600; color: #38bdf8; margin-top: 0; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+        .sub-simulador { font-size: 0.9rem; color: #94a3b8; margin-bottom: 24px; }
+        .simulation-canvas { background-color: #05070f; border: 1px solid #1e293b; border-radius: 8px; padding: 40px 20px; display: flex; justify-content: space-around; align-items: flex-end; min-height: 290px; position: relative; }
+        .material-column { display: flex; flex-direction: column; align-items: center; width: 45%; height: 250px; justify-content: flex-end; }
+        .thermometer-wrapper { width: 14px; height: 130px; background: #1e293b; border: 1px solid #475569; border-radius: 10px; position: relative; margin-bottom: 14px; overflow: hidden; display: flex; align-items: flex-end; }
+        .thermometer-bar { width: 100%; height: 0%; background: linear-gradient(to top, #ef4444, #f97316); transition: height 0.05s linear; }
+        .bancada-item { height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; position: relative; }
+        .material-block { display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); transition: width 0.2s ease, height 0.2s ease; z-index: 2; overflow: hidden; }
+        .estado-solido { border-radius: 4px; }
+        .estado-bequer { border: 2px solid rgba(255, 255, 255, 0.7); border-top: none; border-radius: 0 0 8px 8px; position: relative; background-color: transparent !important; box-shadow: inset 0 -10px 15px rgba(255,255,255,0.05); overflow: visible !important; }
+        .conteudo-bequer { position: absolute; bottom: 0; left: 0; right: 0; top: 25%; border-radius: 0 0 6px 6px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: bold; font-size: 0.8rem; }
+        .camada-liquida { position: absolute; bottom: 0; left: 0; width: 100%; background-color: #38bdf8; transition: height 0.1s linear; z-index: 1; }
+        .camada-solida { position: absolute; bottom: 0; left: 15%; width: 70%; background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%); border: 1px solid #94a3b8; border-radius: 4px; transition: height 0.1s linear, opacity 0.1s linear; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .fumaca-vapor { position: absolute; left: 0; width: 100%; height: 0; bottom: 85%; pointer-events: none; z-index: 10; display: none; }
+        .boiling .fumaca-vapor { display: block; }
+        .fume-particle { position: absolute; bottom: 0; height: 45px; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.65) 0%, transparent 65%); filter: blur(4px); opacity: 0; }
+        .boiling .fume-particle.p1 { left: 10%; width: 50%; animation: fluxoEstacionario 2.0s infinite linear; animation-delay: 0s; }
+        .boiling .fume-particle.p2 { left: 40%; width: 50%; animation: fluxoEstacionario 2.0s infinite linear; animation-delay: 0.5s; }
+        .boiling .fume-particle.p3 { left: -5%; width: 55%; animation: fluxoEstacionario 2.0s infinite linear; animation-delay: 1.0s; }
+        .boiling .fume-particle.p4 { left: 45%; width: 55%; animation: fluxoEstacionario 2.0s infinite linear; animation-delay: 1.5s; }
+        .paused-anim .fume-particle { animation-play-state: paused !important; }
+        @keyframes fluxoEstacionario { 0% { transform: translateY(5px) scale(0.7) translateX(0); opacity: 0; } 20% { opacity: 0.9; } 60% { opacity: 0.7; transform: translateY(-35px) scale(1.15) translateX(4px); } 80% { opacity: 0.35; } 100% { transform: translateY(-75px) scale(1.5) translateX(-6px); opacity: 0; filter: blur(7px); } }
+        .texto-fase { position: absolute; z-index: 11; display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+        .aquecedor-plate { width: 140px; height: 12px; background: #223147; border: 1px solid #334155; border-radius: 4px 4px 2px 2px; position: relative; margin-top: -1px; z-index: 1; }
+        .fogo-substancia { position: absolute; top: -14px; left: 20px; right: 20px; height: 14px; background: linear-gradient(to top, rgba(239,68,68,0.85), rgba(249,115,22,0.4), transparent); opacity: 0; border-radius: 50% 50% 0 0; pointer-events: none; }
+        .heating .fogo-substancia { opacity: 1; animation: queimar 0.15s infinite alternate; }
+        .heating.aquecedor-plate { background: #7c2d12; border-color: #ea580c; box-shadow: 0 0 12px rgba(234,88,12,0.6); }
+        @keyframes queimar { 0% { transform: scaleY(0.9) skewX(-1deg); } 100% { transform: scaleY(1.15) skewX(1deg); } }
+        .data-overlay { position: absolute; top: 20px; right: 20px; background: #141b2e; border: 1px solid #223147; border-radius: 4px; padding: 8px 16px; font-size: 0.85rem; min-width: 160px; }
+        .data-line { color: #94a3b8; margin: 4px 0; display: flex; justify-content: space-between; gap: 15px;}
+        .data-val { font-family: monospace; color: #38bdf8; font-weight: bold; font-size: 0.95rem; }
+        .control-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+        @media (max-width: 768px) { .control-panel { grid-template-columns: 1fr; } }
+        .control-column { background-color: #111827; padding: 16px; border-radius: 6px; border: 1px solid #1f2937; display: flex; flex-direction: column; gap: 12px; }
+        .column-title { font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #1f2937; padding-bottom: 6px; margin-bottom: 4px; }
+        .control-item { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 0.8rem; color: #cbd5e1; }
+        select, input[type="range"] { background: #1f2937; border: 1px solid #374151; color: #f8fafc; padding: 8px; border-radius: 4px; outline: none; font-size: 0.85rem; }
+        input[type="range"] { padding: 2px 0; cursor: pointer; }
+        .botoes-container { grid-column: 1 / -1; display: flex; gap: 12px; margin-top: 4px; }
+        .btn-simular { flex: 2; background-color: #2563eb; color: #ffffff; border: none; padding: 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; transition: background-color 0.2s, transform 0.05s; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+        .btn-simular:hover { background-color: #1d4ed8; }
+        .btn-simular:active { transform: scale(0.99); }
+        .btn-pause { flex: 1; background-color: #475569; color: #ffffff; border: none; padding: 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; transition: background-color 0.2s, transform 0.05s; }
+        .btn-pause:hover:not(:disabled) { background-color: #334155; }
+        .btn-pause:active:not(:disabled) { transform: scale(0.99); }
+        .btn-pause:disabled { background-color: #1f2937; color: #4b5563; cursor: not-allowed; box-shadow: none; }
+        .tabela-materiais { width: 100%; border-collapse: collapse; margin: 25px 0 35px 0; font-size: 0.95rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border-radius: 8px; overflow: hidden; }
+        .tabela-materiais th { background-color: #0f172a; color: #ffffff; font-weight: 600; padding: 12px 16px; text-align: left; }
+        .tabela-materiais td { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+        .tabela-materiais tr:nth-child(even) { background-color: #f8fafc; }
+        .destaque-fusao { color: #2563eb; font-weight: bold; }
+        .destaque-ebulicao { color: #ea580c; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+<div class="container">
+    
+    <h1>Calor Sensível e Calor Latente</h1>
+    
+    <p>Quando um corpo recebe ou cede certa quantidade de energia térmica, podemos observar, como consequência, uma variação de sua temperatura ou uma mudança em seu estado físico.</p>
+
+    <p>A variação de temperatura corresponde a uma variação num estado de agitação das partículas do corpo. Nesse caso, a energia térmica transferida é denominada <strong>calor sensível</strong>.</p>
+    
+    <p>A mudança de estado físico corresponde a uma alteração no estado de agregação das partículas do corpo, fazendo com que um sólido, por exemplo, transforme-se em líquido. A energia térmica responsável pelas mudanças de estado denomina-se <strong>calor latente</strong>.</p>
+    
+    <h1>Calor Sensível</h1>
+    <div class="bloco-destaque">
+        <strong>Equação Fundamental da Calorimetria:</strong> O Calor Sensível é a quantidade de energia que provoca uma variação de temperatura (<strong>ΔT</strong>) sem mudança de estado. É diretamente proporcional à massa (<strong>m</strong>) e dependente do calor específico (<strong>c</strong>) da substância: <br><br>
+        <div style="text-align: center; font-size: 1.2rem; font-weight: bold;">Q = m · c · ΔT</div>
+    </div>
+    
+    <h2>Entendendo o Calor Específico (c)</h2>
+    <p>O <strong>calor específico</strong> é uma propriedade característica de cada substância. Ele indica a quantidade exata de energia térmica que <strong>1 grama</strong> de um material precisa receber ou ceder para que a sua temperatura varie em <strong>1 °C</strong>.</p>
+    
+    <p>Na prática, funciona como uma "inércia térmica":</p>
+    <ul>
+        <li style="margin-bottom: 8px; color: #334155;"><strong>Calor específico BAIXO (ex: metais, areia):</strong> Precisam de pouca energia para mudar de temperatura. Aquecem e arrefecem muito rapidamente.</li>
+        <li style="margin-bottom: 8px; color: #334155;"><strong>Calor específico ALTO (ex: água):</strong> Oferecem grande "resistência" à mudança de temperatura. Exigem muita energia e demoram muito tempo para aquecer ou arrefecer.</li>
+    </ul>
+
+    <p><em>Exemplo do dia a dia:</em> É por isso que, num dia ensolarado na praia, a areia queima os nossos pés logo pela manhã, enquanto a água do mar continua fresca. Ambas recebem a mesma quantidade de calor do Sol, mas a água tem um calor específico cerca de 5 vezes maior que o da areia!</p>
+
+    <div class="container-simulador-escuro">
+        <div class="titulo-simulador">🔬 Termografia: Calor Sensível no Tempo</div>
+        <div class="sub-simulador">Observe como substâncias com elevado calor específico requerem mais tempo para aquecer sob a mesma potência térmica.</div>
+
+        <div class="simulation-canvas">
+            
+            <div class="material-column">
+                <div class="thermometer-wrapper">
+                    <div id="term-1" class="thermometer-bar"></div>
+                </div>
+                <div class="bancada-item">
+                    <div id="bloco-1" class="material-block estado-solido">
+                        <div id="interno-1">Cobre</div>
+                    </div>
+                    <div id="plate-1" class="aquecedor-plate">
+                        <div class="fogo-substancia"></div>
+                    </div>
+                </div>
+                <div style="margin-top: 14px; font-size: 0.9rem; color: #94a3b8; text-align: center;">
+                    Temp: <span id="txt-temp-1" style="font-family: monospace; color: #ffffff; font-weight: bold;">20.0</span> °C
+                </div>
+            </div>
+
+            <div class="material-column">
+                <div class="thermometer-wrapper">
+                    <div id="term-2" class="thermometer-bar"></div>
+                </div>
+                <div class="bancada-item">
+                    <div id="bloco-2" class="material-block estado-solido">
+                        <div id="interno-2">Alumínio</div>
+                    </div>
+                    <div id="plate-2" class="aquecedor-plate">
+                        <div class="fogo-substancia"></div>
+                    </div>
+                </div>
+                <div style="margin-top: 14px; font-size: 0.9rem; color: #94a3b8; text-align: center;">
+                    Temp: <span id="txt-temp-2" style="font-family: monospace; color: #ffffff; font-weight: bold;">20.0</span> °C
+                </div>
+            </div>
+
+            <div class="data-overlay">
+                <div class="data-line"><span>Potência:</span> <span class="data-val" style="color: #cbd5e1;">200 cal/s</span></div>
+                <div style="height: 1px; background: #334155; margin: 6px 0;"></div>
+                <div class="data-line"><span>Tempo (t):</span> <span id="txt-tempo-atual" class="data-val" style="color: #eab308;">0.0 s</span></div>
+                <div class="data-line"><span>Calor (Q):</span> <span id="txt-calor-atual" class="data-val">0 cal</span></div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            
+            <div class="control-column">
+                <div class="column-title">Corpo Esquerdo (1)</div>
+                <div class="control-item">
+                    <label>Material / Recipiente:</label>
+                    <select id="select-mat-1" onchange="atualizarInterface()">
+                        <option value="0.092" data-color="#b45309" data-tipo="solido" selected>Cobre (c = 0,092)</option>
+                        <option value="0.22" data-color="#475569" data-tipo="solido">Alumínio (c = 0,22)</option>
+                        <option value="0.11" data-color="#334155" data-tipo="solido">Ferro (c = 0,11)</option>
+                        <option value="1.00" data-color="#38bdf8" data-tipo="bequer">Água (c = 1,00) 💧</option>
+                        <option value="0.20" data-color="#eab308" data-tipo="bequer">Areia (c = 0,20) 🏜️</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Massa (m₁): <span id="val-massa-1" style="color:#38bdf8; font-weight:bold;">150</span> g</label>
+                    <input type="range" id="range-massa-1" min="100" max="500" value="150" step="50" oninput="atualizarInterface()">
+                </div>
+            </div>
+
+            <div class="control-column">
+                <div class="column-title">Corpo Direito (2)</div>
+                <div class="control-item">
+                    <label>Material / Recipiente:</label>
+                    <select id="select-mat-2" onchange="atualizarInterface()">
+                        <option value="0.092" data-color="#b45309" data-tipo="solido">Cobre (c = 0,092)</option>
+                        <option value="0.22" data-color="#475569" data-tipo="solido" selected>Alumínio (c = 0,22)</option>
+                        <option value="0.11" data-color="#334155" data-tipo="solido">Ferro (c = 0,11)</option>
+                        <option value="1.00" data-color="#38bdf8" data-tipo="bequer">Água (c = 1,00) 💧</option>
+                        <option value="0.20" data-color="#eab308" data-tipo="bequer">Areia (c = 0,20) 🏜️</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Massa (m₂): <span id="val-massa-2" style="color:#38bdf8; font-weight:bold;">150</span> g</label>
+                    <input type="range" id="range-massa-2" min="100" max="500" value="150" step="50" oninput="atualizarInterface()">
+                </div>
+            </div>
+
+            <div class="control-column">
+                <div class="column-title">Variáveis Globais</div>
+                <div class="control-item">
+                    <label>Temp. Ambiente (T₀): <span id="val-temp-amb" style="color:#38bdf8; font-weight:bold;">20</span> °C</label>
+                    <input type="range" id="range-temp-amb" min="0" max="40" value="20" step="1" oninput="atualizarInterface()">
+                </div>
+                <div class="control-item">
+                    <label>Calor Alvo a Injetar (Q): <span id="val-calor" style="color:#38bdf8; font-weight:bold;">1200</span> cal</label>
+                    <input type="range" id="range-calor" min="200" max="3000" value="1200" step="100" oninput="document.getElementById('val-calor').innerText = this.value">
+                </div>
+            </div>
+
+            <div class="botoes-container">
+                <button class="btn-simular" onclick="executarSimulacao()">Ligar Fontes (Reiniciar) 🔥</button>
+                <button id="btn-pause-1" class="btn-pause" onclick="togglePauseSensivel()" disabled>Pausar ⏸️</button>
+            </div>
+        </div>
+    </div>
+
+    <h1>Calor Latente</h1>
+    <p>Diferente do calor sensível, o <strong>calor latente</strong> entra em ação quando uma substância atinge a sua temperatura de mudança de estado físico (como 0 °C para a fusão do gelo ou 100 °C para a ebulição da água pura).</p>
+    <p>Nesse momento, toda a energia térmica recebida não altera a agitação térmica das moléculas, mas sim rearranja as suas forças de ligação. Como resultado, <strong>a temperatura permanece absolutamente constante</strong> enquanto toda a matéria não se transformar completamente.</p>
+    
+    <div class="bloco-destaque">
+        <strong>Fórmula do Calor Latente:</strong> A quantidade de calor (<strong>Q</strong>) necessária para realizar a mudança de fase total de uma massa (<strong>m</strong>) depende do coeficiente latente (<strong>L</strong>) característico do material:<br><br>
+        <div style="text-align: center; font-size: 1.2rem; font-weight: bold;">Q = m · L</div>
+    </div>
+
+    <h2>A Dualidade das Constantes Térmicas</h2>
+    <p>Um ponto crucial que todo estudante deve compreender é que <strong>um mesmo objeto possui dois valores completamente distintos de calor latente</strong> ao longo da sua curva de aquecimento:</p>
+    <ul>
+        <li><strong>Calor Latente de Fusão (L<sub>f</sub>):</strong> Energia necessária para fundir 1 g do sólido em líquido (ou liberada ao solidificar).</li>
+        <li><strong>Calor Latente de Ebulição/Vaporização (L<sub>v</sub>):</strong> Energia necessária para vaporizar 1 g do líquido em gás (ou liberada ao condensar). Geralmente é um valor muito maior, pois exige o rompimento quase total das forças de atração molecular.</li>
+    </ul>
+
+    <table class="tabela-materiais">
+        <thead>
+            <tr>
+                <th>Substância</th>
+                <th>Ponto de Fusão</th>
+                <th>Calor de Fusão (L<sub>f</sub>)</th>
+                <th>Ponto de Ebulição</th>
+                <th>Calor de Ebulição (L<sub>v</sub>)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Água</strong></td>
+                <td>0 °C</td>
+                <td class="destaque-fusao">80 cal/g</td>
+                <td>100 °C</td>
+                <td class="destaque-ebulicao">540 cal/g</td>
+            </tr>
+            <tr>
+                <td><strong>Álcool Etílico</strong></td>
+                <td>-114 °C</td>
+                <td class="destaque-fusao">25 cal/g</td>
+                <td>78 °C</td>
+                <td class="destaque-ebulicao">204 cal/g</td>
+            </tr>
+            <tr>
+                <td><strong>Chumbo</strong></td>
+                <td>327 °C</td>
+                <td class="destaque-fusao">5,5 cal/g</td>
+                <td>1749 °C</td>
+                <td class="destaque-ebulicao">205 cal/g</td>
+            </tr>
+            <tr>
+                <td><strong>Cobre</strong></td>
+                <td>1083 °C</td>
+                <td class="destaque-fusao">42 cal/g</td>
+                <td>2567 °C</td>
+                <td class="destaque-ebulicao">1150 cal/g</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="container-simulador-escuro">
+        <div class="titulo-simulador">🧊 Laboratório 2: Simulação Física de Mudança de Fase</div>
+        <div class="sub-simulador">Observe o realismo físico: na fusão o sólido encolhe dando espaço ao líquido; na ebulição o nível de líquido abaixa gerando vapor.</div>
+
+        <div class="simulation-canvas">
+            
+            <div class="material-column">
+                <div class="thermometer-wrapper"><div id="term-lat-1" class="thermometer-bar" style="background: linear-gradient(to top, #3b82f6, #ef4444);"></div></div>
+                <div class="bancada-item">
+                    <div id="bloco-lat-1" class="material-block estado-bequer">
+                        <div id="liquido-lat-1" class="camada-liquida"></div>
+                        <div id="solido-lat-1" class="camada-solida"></div>
+                        
+                        <div class="fumaca-vapor">
+                            <div class="fume-particle p1"></div>
+                            <div class="fume-particle p2"></div>
+                            <div class="fume-particle p3"></div>
+                            <div class="fume-particle p4"></div>
+                        </div>
+                        
+                        <div class="texto-fase">
+                            <span id="txt-nome-lat-1" style="font-size:0.75rem;">Gelo → Água</span>
+                            <span id="txt-perc-lat-1">0%</span>
+                        </div>
+                    </div>
+                    <div id="plate-lat-1" class="aquecedor-plate"><div class="fogo-substancia"></div></div>
+                </div>
+                <div style="margin-top: 14px; font-size: 0.9rem; color: #94a3b8; text-align: center;">
+                    Temp: <span id="txt-temp-lat-1" style="font-family: monospace; color: #ffffff; font-weight: bold;">0.0</span> °C
+                </div>
+            </div>
+
+            <div class="material-column">
+                <div class="thermometer-wrapper"><div id="term-lat-2" class="thermometer-bar" style="background: linear-gradient(to top, #ef4444, #f97316);"></div></div>
+                <div class="bancada-item">
+                    <div id="bloco-lat-2" class="material-block estado-bequer">
+                        <div id="liquido-lat-2" class="camada-liquida"></div>
+                        <div id="solido-lat-2" class="camada-solida"></div>
+                        
+                        <div class="fumaca-vapor">
+                            <div class="fume-particle p1"></div>
+                            <div class="fume-particle p2"></div>
+                            <div class="fume-particle p3"></div>
+                            <div class="fume-particle p4"></div>
+                        </div>
+                        
+                        <div class="texto-fase">
+                            <span id="txt-nome-lat-2" style="font-size:0.75rem;">Água → Vapor</span>
+                            <span id="txt-perc-lat-2">0%</span>
+                        </div>
+                    </div>
+                    <div id="plate-lat-2" class="aquecedor-plate"><div class="fogo-substancia"></div></div>
+                </div>
+                <div style="margin-top: 14px; font-size: 0.9rem; color: #94a3b8; text-align: center;">
+                    Temp: <span id="txt-temp-lat-2" style="font-family: monospace; color: #ffffff; font-weight: bold;">100.0</span> °C
+                </div>
+            </div>
+
+            <div class="data-overlay">
+                <div class="data-line"><span>Potência:</span> <span class="data-val" style="color: #cbd5e1;">500 cal/s</span></div>
+                <div style="height: 1px; background: #334155; margin: 6px 0;"></div>
+                <div class="data-line"><span>Tempo (t):</span> <span id="txt-tempo-lat" class="data-val" style="color: #eab308;">0.0 s</span></div>
+                <div class="data-line"><span>Calor (Q):</span> <span id="txt-calor-lat" class="data-val">0 cal</span></div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="control-column">
+                <div class="column-title">Processo Esquerdo</div>
+                <div class="control-item">
+                    <select id="sel-mat-lat-1" onchange="interfaceLatente()">
+                        <option value="80" data-temp="0" data-nome="Gelo → Água" selected>Fusão Gelo (L=80)</option>
+                        <option value="540" data-temp="100" data-nome="Água → Vapor">Ebulição Água (L=540)</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Massa: <span id="val-m-lat-1" style="color:#38bdf8;">100</span> g</label>
+                    <input type="range" id="range-m-lat-1" min="50" max="500" value="100" step="50" oninput="interfaceLatente()">
+                </div>
+            </div>
+            <div class="control-column">
+                <div class="column-title">Processo Direito</div>
+                <div class="control-item">
+                    <select id="sel-mat-lat-2" onchange="interfaceLatente()">
+                        <option value="80" data-temp="0" data-nome="Gelo → Água">Fusão Gelo (L=80)</option>
+                        <option value="540" data-temp="100" data-nome="Água → Vapor" selected>Ebulição Água (L=540)</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>Massa: <span id="val-m-lat-2" style="color:#38bdf8;">100</span> g</label>
+                    <input type="range" id="range-m-lat-2" min="50" max="500" value="100" step="50" oninput="interfaceLatente()">
+                </div>
+            </div>
+            <div class="control-column" style="justify-content: center;">
+                <p style="color: #94a3b8; font-size: 0.8rem; margin:0;">Note que as colunas de mercúrio não se movem enquanto a matéria muda de fase. A energia foca na reorganização estrutural.</p>
+            </div>
+            <div class="botoes-container">
+                <button class="btn-simular" style="background-color: #8b5cf6;" onclick="simularLatente()">Ligar Fontes (Reiniciar) ⚡</button>
+                <button id="btn-pause-lat" class="btn-pause" onclick="togglePauseLatente()" disabled>Pausar ⏸️</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+    <div id="module-navigation"></div>
+</div>
+<script src="../js/questionarios.js"></script>
+<script type="module" src="../js/cadeado.js"></script>
+<script>
+    // =====================================================
+    // JS SIMULADOR 1 - CALOR SENSÍVEL
+    // =====================================================
+    let intervaloAnimacao;
+    let tempoDecorridoSensivel = 0;
+    let estaPausadoSensivel = false;
+    const ESCALA_MAX_TEMP = 400; 
+    const POTENCIA_FONTE = 200; 
+
+    function atualizarInterface() {
+        clearInterval(intervaloAnimacao);
+        estaPausadoSensivel = false;
+        tempoDecorridoSensivel = 0;
+        
+        document.getElementById('plate-1').classList.remove('heating');
+        document.getElementById('plate-2').classList.remove('heating');
+        document.getElementById('btn-pause-1').innerText = "Pausar ⏸️";
+        document.getElementById('btn-pause-1').disabled = true;
+
+        const m1 = parseFloat(document.getElementById('range-massa-1').value);
+        const m2 = parseFloat(document.getElementById('range-massa-2').value);
+        const tAmb = parseFloat(document.getElementById('range-temp-amb').value);
+        
+        document.getElementById('val-massa-1').innerText = m1;
+        document.getElementById('val-massa-2').innerText = m2;
+        document.getElementById('val-temp-amb').innerText = tAmb;
+
+        document.getElementById('txt-temp-1').innerText = tAmb.toFixed(1);
+        document.getElementById('txt-temp-2').innerText = tAmb.toFixed(1);
+        document.getElementById('txt-calor-atual').innerText = "0";
+        document.getElementById('txt-tempo-atual').innerText = "0.0";
+
+        document.getElementById('term-1').style.height = (tAmb * 100 / ESCALA_MAX_TEMP) + '%';
+        document.getElementById('term-2').style.height = (tAmb * 100 / ESCALA_MAX_TEMP) + '%';
+
+        renderizarObjeto(1, m1);
+        renderizarObjeto(2, m2);
+    }
+
+    function renderizarObjeto(id, massa) {
+        const select = document.getElementById(`select-mat-${id}`);
+        const opcao = select.options[select.selectedIndex];
+        const tipo = opcao.getAttribute('data-tipo');
+        const cor = opcao.getAttribute('data-color');
+        const nome = opcao.text.split(' ')[0];
+
+        const elBloco = document.getElementById(`bloco-${id}`);
+        const elInterno = document.getElementById(`interno-${id}`);
+
+        const w = (65 + ((massa - 100) * (55 / 400)));
+        const h = (40 + ((massa - 100) * (20 / 400)));
+
+        elBloco.style.width = w + 'px';
+        elBloco.style.height = h + 'px';
+
+        if (tipo === "solido") {
+            elBloco.className = "material-block estado-solido";
+            elBloco.style.backgroundColor = cor;
+            elInterno.className = "";
+            elInterno.style.backgroundColor = "transparent";
+            elInterno.innerText = nome;
+        } else {
+            elBloco.className = "material-block estado-bequer";
+            elInterno.className = "conteudo-bequer";
+            elInterno.style.backgroundColor = cor;
+            elInterno.innerText = nome;
+        }
+    }
+
+    function executarSimulacao() {
+        clearInterval(intervaloAnimacao);
+        tempoDecorridoSensivel = 0;
+        estaPausadoSensivel = false;
+        
+        document.getElementById('btn-pause-1').innerText = "Pausar ⏸️";
+        document.getElementById('btn-pause-1').disabled = false;
+        
+        dispararLoopSensivel();
+    }
+
+    function dispararLoopSensivel() {
+        const m1 = parseFloat(document.getElementById('range-massa-1').value);
+        const m2 = parseFloat(document.getElementById('range-massa-2').value);
+        const Q_total_alvo = parseFloat(document.getElementById('range-calor').value);
+        const tAmb = parseFloat(document.getElementById('range-temp-amb').value);
+        const c1 = parseFloat(document.getElementById('select-mat-1').value);
+        const c2 = parseFloat(document.getElementById('select-mat-2').value);
+        
+        document.getElementById('plate-1').classList.add('heating');
+        document.getElementById('plate-2').classList.add('heating');
+
+        const frameRateMs = 25; 
+        const incrementoTempoSimulado = 0.05; 
+
+        intervaloAnimacao = setInterval(() => {
+            tempoDecorridoSensivel += incrementoTempoSimulado;
+            let calorInjetado = POTENCIA_FONTE * tempoDecorridoSensivel;
+            
+            if (calorInjetado >= Q_total_alvo) {
+                calorInjetado = Q_total_alvo;
+                tempoDecorridoSensivel = Q_total_alvo / POTENCIA_FONTE; 
+                clearInterval(intervaloAnimacao);
+                document.getElementById('plate-1').classList.remove('heating');
+                document.getElementById('plate-2').classList.remove('heating');
+                document.getElementById('btn-pause-1').disabled = true;
+            }
+
+            let temp1 = tAmb + (calorInjetado / (m1 * c1));
+            let temp2 = tAmb + (calorInjetado / (m2 * c2));
+
+            document.getElementById('txt-tempo-atual').innerText = tempoDecorridoSensivel.toFixed(1);
+            document.getElementById('txt-calor-atual').innerText = Math.round(calorInjetado);
+            
+            document.getElementById('txt-temp-1').innerText = temp1.toFixed(1);
+            document.getElementById('txt-temp-2').innerText = temp2.toFixed(1);
+
+            document.getElementById('term-1').style.height = Math.min(100, (temp1 * 100 / ESCALA_MAX_TEMP)) + '%';
+            document.getElementById('term-2').style.height = Math.min(100, (temp2 * 100 / ESCALA_MAX_TEMP)) + '%';
+
+        }, frameRateMs);
+    }
+
+    function togglePauseSensivel() {
+        if (estaPausadoSensivel) {
+            estaPausadoSensivel = false;
+            document.getElementById('btn-pause-1').innerText = "Pausar ⏸️";
+            dispararLoopSensivel();
+        } else {
+            estaPausadoSensivel = true;
+            clearInterval(intervaloAnimacao);
+            document.getElementById('btn-pause-1').innerText = "Retomar ▶️";
+            document.getElementById('plate-1').classList.remove('heating');
+            document.getElementById('plate-2').classList.remove('heating');
+        }
+    }
+
+    // =====================================================
+    // JS SIMULADOR 2 - CALOR LATENTE REALISTA
+    // =====================================================
+    let animLat;
+    let tempoDecorridoLat = 0;
+    let estaPausadoLat = false;
+    const POT_LAT = 500; 
+
+    function interfaceLatente() {
+        clearInterval(animLat);
+        estaPausadoLat = false;
+        tempoDecorridoLat = 0;
+
+        document.getElementById('plate-lat-1').classList.remove('heating');
+        document.getElementById('plate-lat-2').classList.remove('heating');
+        document.getElementById('bloco-lat-1').classList.remove('paused-anim');
+        document.getElementById('bloco-lat-2').classList.remove('paused-anim');
+        document.getElementById('btn-pause-lat').innerText = "Pausar ⏸️";
+        document.getElementById('btn-pause-lat').disabled = true;
+
+        const m1 = parseFloat(document.getElementById('range-m-lat-1').value);
+        const m2 = parseFloat(document.getElementById('range-m-lat-2').value);
+        
+        document.getElementById('val-m-lat-1').innerText = m1;
+        document.getElementById('val-m-lat-2').innerText = m2;
+
+        document.getElementById('txt-tempo-lat').innerText = "0.0";
+        document.getElementById('txt-calor-lat').innerText = "0";
+
+        atualizaCorpoLatente(1, m1);
+        atualizaCorpoLatente(2, m2);
+    }
+
+    function atualizaCorpoLatente(id, massa) {
+        const sel = document.getElementById(`sel-mat-lat-${id}`);
+        const opt = sel.options[sel.selectedIndex];
+        const nome = opt.getAttribute('data-nome');
+        const tempFixa = opt.getAttribute('data-temp');
+
+        const bloco = document.getElementById(`bloco-lat-${id}`);
+        bloco.classList.remove('boiling');
+        bloco.style.width = (75 + ((massa - 50) * (45 / 450))) + 'px';
+        bloco.style.height = (55 + ((massa - 50) * (25 / 450))) + 'px';
+
+        document.getElementById(`txt-nome-lat-${id}`).innerText = nome;
+        document.getElementById(`txt-perc-lat-${id}`).innerText = "0%";
+        
+        const liq = document.getElementById(`liquido-lat-${id}`);
+        const sol = document.getElementById(`solido-lat-${id}`);
+        const vapContainer = bloco.querySelector('.fumaca-vapor');
+
+        if (tempFixa === "0") {
+            liq.style.height = "0%";
+            sol.style.height = "85%";
+            sol.style.opacity = "1";
+            if(vapContainer) vapContainer.style.bottom = "0%";
+        } else {
+            liq.style.height = "85%";
+            sol.style.height = "0%";
+            sol.style.opacity = "0";
+            if(vapContainer) vapContainer.style.bottom = "85%";
+        }
+        
+        document.getElementById(`txt-temp-lat-${id}`).innerText = parseFloat(tempFixa).toFixed(1);
+        document.getElementById(`term-lat-${id}`).style.height = (parseFloat(tempFixa) * 100 / 120) + '%';
+    }
+
+    function simularLatente() {
+        clearInterval(animLat);
+        tempoDecorridoLat = 0;
+        estaPausadoLat = false;
+
+        document.getElementById('bloco-lat-1').classList.remove('paused-anim');
+        document.getElementById('bloco-lat-2').classList.remove('paused-anim');
+        document.getElementById('btn-pause-lat').innerText = "Pausar ⏸️";
+        document.getElementById('btn-pause-lat').disabled = false;
+
+        dispararLoopLatente();
+    }
+
+    function dispararLoopLatente() {
+        const m1 = parseFloat(document.getElementById('range-m-lat-1').value);
+        const m2 = parseFloat(document.getElementById('range-m-lat-2').value);
+        const L1 = parseFloat(document.getElementById('sel-mat-lat-1').value);
+        const L2 = parseFloat(document.getElementById('sel-mat-lat-2').value);
+
+        const tempFixa1 = document.getElementById('sel-mat-lat-1').options[document.getElementById('sel-mat-lat-1').selectedIndex].getAttribute('data-temp');
+        const tempFixa2 = document.getElementById('sel-mat-lat-2').options[document.getElementById('sel-mat-lat-2').selectedIndex].getAttribute('data-temp');
+
+        const qTotal1 = m1 * L1;
+        const qTotal2 = m2 * L2;
+        const qMaxGlobal = Math.max(qTotal1, qTotal2);
+
+        document.getElementById('plate-lat-1').classList.add('heating');
+        document.getElementById('plate-lat-2').classList.add('heating');
+
+        animLat = setInterval(() => {
+            tempoDecorridoLat += 0.1; 
+            let q = POT_LAT * tempoDecorridoLat;
+            
+            let p1 = Math.min(100, (q / qTotal1) * 100);
+            let p2 = Math.min(100, (q / qTotal2) * 100);
+
+            if(q >= qMaxGlobal) {
+                q = qMaxGlobal; tempoDecorridoLat = qMaxGlobal / POT_LAT;
+                p1 = 100; p2 = 100;
+                clearInterval(animLat);
+                document.getElementById('btn-pause-lat').disabled = true;
+            }
+
+            const b1 = document.getElementById('bloco-lat-1');
+            const b2 = document.getElementById('bloco-lat-2');
+            const l1 = document.getElementById('liquido-lat-1');
+            const l2 = document.getElementById('liquido-lat-2');
+            const s1 = document.getElementById('solido-lat-1');
+            const s2 = document.getElementById('solido-lat-2');
+            
+            const v1 = b1.querySelector('.fumaca-vapor');
+            const v2 = b2.querySelector('.fumaca-vapor');
+
+            if(p1 >= 100) { document.getElementById('plate-lat-1').classList.remove('heating'); b1.classList.remove('boiling'); }
+            if(p2 >= 100) { document.getElementById('plate-lat-2').classList.remove('heating'); b2.classList.remove('boiling'); }
+
+            document.getElementById('txt-tempo-lat').innerText = tempoDecorridoLat.toFixed(1);
+            document.getElementById('txt-calor-lat').innerText = Math.round(q);
+            
+            // Controle do Recipiente 1
+            document.getElementById('txt-perc-lat-1').innerText = Math.round(p1) + '%';
+            if (tempFixa1 === "0") {
+                s1.style.height = (85 - (85 * (p1 / 100))) + '%';
+                s1.style.opacity = (1 - (p1 / 100));
+                l1.style.height = (85 * (p1 / 100)) + '%';
+            } else {
+                let hLiq = (85 - (85 * (p1 / 100)));
+                l1.style.height = hLiq + '%';
+                if(v1) v1.style.bottom = hLiq + '%'; 
+                if (p1 < 100) b1.classList.add('boiling');
+            }
+
+            // Controle do Recipiente 2
+            document.getElementById('txt-perc-lat-2').innerText = Math.round(p2) + '%';
+            if (tempFixa2 === "0") {
+                s2.style.height = (85 - (85 * (p2 / 100))) + '%';
+                s2.style.opacity = (1 - (p2 / 100));
+                l2.style.height = (85 * (p2 / 100)) + '%';
+            } else {
+                let hLiq = (85 - (85 * (p2 / 100)));
+                l2.style.height = hLiq + '%';
+                if(v2) v2.style.bottom = hLiq + '%'; 
+                if (p2 < 100) b2.classList.add('boiling');
+            }
+            
+        }, 25);
+    }
+
+    function togglePauseLatente() {
+        if (estaPausadoLat) {
+            estaPausadoLat = false;
+            document.getElementById('btn-pause-lat').innerText = "Pausar ⏸️";
+            
+            // Remove a trava de animação para voltar a mover as moléculas
+            document.getElementById('bloco-lat-1').classList.remove('paused-anim');
+            document.getElementById('bloco-lat-2').classList.remove('paused-anim');
+            dispararLoopLatente();
+        } else {
+            estaPausadoLat = true;
+            clearInterval(animLat);
+            document.getElementById('btn-pause-lat').innerText = "Retomar ▶️";
+            
+            // Desliga apenas o visual do fogo (a fonte cessou temporariamente)
+            document.getElementById('plate-lat-1').classList.remove('heating');
+            document.getElementById('plate-lat-2').classList.remove('heating');
+            
+            // Ativa o congelador CSS (a névoa permanece visível e estática no ar)
+            document.getElementById('bloco-lat-1').classList.add('paused-anim');
+            document.getElementById('bloco-lat-2').classList.add('paused-anim');
+        }
+    }
+
+    atualizarInterface();
+    interfaceLatente();
+</script>
+
+<script src="../js/components.js?v=2"></script>
+<script src="../js/main.js"></script>
+</body>
+
+</html>

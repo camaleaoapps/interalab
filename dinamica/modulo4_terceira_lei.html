@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InteraLab - Dinâmica: 3ª Lei de Newton</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    <style>
+        .scenario-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .scenario-tab-btn {
+            flex: 1;
+            min-width: 160px;
+            padding: 12px 18px;
+            background: #1e293b;
+            color: #94a3b8;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .scenario-tab-btn:hover {
+            background: #334155;
+            color: white;
+            border-color: #64748b;
+        }
+        .scenario-tab-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+        .didactic-card {
+            background: #f8fafc;
+            border-left: 5px solid #2563eb;
+            border-radius: 0 8px 8px 0;
+            padding: 18px 24px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .didactic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .didactic-box {
+            padding: 12px;
+            border-radius: 6px;
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+        .badge-acao {
+            display: inline-block;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        .badge-reacao {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="modulo-container">
+    <div class="container">
+        <section class="active">
+            <h1 class="main-title">Módulo 4: Ação e Reação (3ª Lei de Newton)</h1>
+            
+            <p>Até agora, focamos em uma força atuando sobre um único objeto. Mas na natureza, forças <strong>nunca existem isoladas</strong>. Isaac Newton descobriu que toda força resulta da interação mútua entre dois corpos: é fisicamente impossível empurrar algo sem ser empurrado de volta.</p>
+            
+            <h3 style="margin-top: 2.5rem; color: #334155;">O Princípio da Ação e Reação</h3>
+            
+            <div style="background: #e0f2fe; border-left: 5px solid #0284c7; padding: 20px; border-radius: 0 8px 8px 0; margin: 25px 0;">
+                <p style="font-style: italic; font-size: 1.1rem; color: #0369a1; margin: 0;">
+                    "A toda ação há sempre uma reação oposta e de igual intensidade: ou seja, as ações mútuas de dois corpos um sobre o outro são sempre iguais e dirigidas em sentidos opostos."
+                </p>
+                <p style="margin-top: 15px; font-weight: bold; color: #0f172a;">
+                    Em termos simples: Se o Corpo A aplica uma força sobre o Corpo B, o Corpo B aplica imediatamente no Corpo A uma força com o mesmo valor, mesma direção, mas em sentido contrário!
+                </p>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0; padding: 30px; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px;">
+                <h2 style="color: #0284c7; font-size: 2.5rem; margin-bottom: 10px;">\( \vec{F}_{A \rightarrow B} = - \vec{F}_{B \rightarrow A} \)</h2>
+                <p style="color: #64748b; font-size: 1rem; margin-top: 10px;">O sinal de menos (\(-\)) indica apenas que os vetores apontam para sentidos opostos.</p>
+            </div>
+
+            <h3 style="margin-top: 2.5rem; color: #334155;">As 4 Regras de Ouro do Par Ação-Reação:</h3>
+            <ul style="padding-left: 20px; color: #334155; line-height: 1.8;">
+                <li><strong>Mesma intensidade:</strong> Se você empurrar um objeto com \( 200\text{ N} \), ele empurra você com exatamente \( 200\text{ N} \).</li>
+                <li><strong>Mesma direção:</strong> Se a ação ocorre na horizontal, a reação também é horizontal.</li>
+                <li><strong>Sentidos opostos:</strong> Se a ação aponta para a direita, a reação aponta para a esquerda.</li>
+                <li><strong style="color: #dc2626;">Nunca se anulam:</strong> Como a Ação atua no <em>Corpo B</em> e a Reação atua no <em>Corpo A</em> (são corpos diferentes!), elas nunca se cancelam mutuamente.</li>
+            </ul>
+
+            <h3 style="margin-top: 2.5rem; color: #334155;">Simulador Interativo: A 3ª Lei em Ação</h3>
+            <p>Selecione um dos 3 cenários abaixo para visualizar como o par Ação e Reação opera em situações práticas do nosso cotidiano e da exploração espacial:</p>
+
+            <!-- Container do Simulador Multi-Cenário -->
+            <div style="background: #0f172a; padding: 20px; border-radius: 12px; margin-top: 25px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
+                
+                <!-- Abas dos Cenários -->
+                <div class="scenario-tabs">
+                    <button class="scenario-tab-btn active" data-scenario="foguete">
+                        <span>🚀</span> 1. Foguete Espacial
+                    </button>
+                    <button class="scenario-tab-btn" data-scenario="barco">
+                        <span>🚣</span> 2. Barco a Remo
+                    </button>
+                    <button class="scenario-tab-btn" data-scenario="canhao">
+                        <span>💣</span> 3. Disparo de Canhão (Recuo)
+                    </button>
+                </div>
+
+                <!-- Canvas de Animação -->
+                <div id="canvas-container-4" style="width: 100%; height: 380px; background: #020617; border-radius: 8px; overflow: hidden; position: relative;">
+                    <!-- Canvas injetado pelo JavaScript -->
+                </div>
+
+                <!-- Painel de Controles -->
+                <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <div style="display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                        
+                        <!-- Controle de Força -->
+                        <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label id="label-slider-forca" style="font-weight: bold; color: #334155; font-size: 0.95rem;">
+                                    Força da Ação (N):
+                                </label>
+                                <span id="valor-slider-forca" style="font-weight: bold; color: #2563eb; font-size: 1.1rem;">
+                                    500 N
+                                </span>
+                            </div>
+                            <input type="range" id="slider-forca" min="100" max="1000" step="50" value="500" style="width: 100%; accent-color: #2563eb; cursor: pointer;">
+                        </div>
+
+                        <!-- Botões de Ação -->
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <button id="btn-acao-principal" style="padding: 12px 28px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 1.05rem; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 10px rgba(16,185,129,0.3);">
+                                🚀 Lançar Foguete
+                            </button>
+                            <button id="btn-reset-cenario" style="padding: 12px 20px; background: #64748b; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: background 0.2s;">
+                                🔄 Reiniciar
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Cartão Didático Explicativo Dinâmico -->
+                <div class="didactic-card" id="didactic-card">
+                    <h4 id="didactic-title" style="margin: 0 0 10px 0; color: #1e3a8a; font-size: 1.15rem;">
+                        Identificando o Par Ação-Reação
+                    </h4>
+                    <p id="didactic-desc" style="color: #475569; margin: 0 0 10px 0; font-size: 0.95rem; line-height: 1.6;">
+                        Selecione um cenário e acione a força para ver os vetores e a explicação física detalhada.
+                    </p>
+                    <div class="didactic-grid">
+                        <div class="didactic-box">
+                            <span class="badge-acao">FORÇA DE AÇÃO</span>
+                            <div id="didactic-acao" style="margin-top: 6px; font-weight: 600; color: #991b1b; font-size: 0.9rem;">-</div>
+                        </div>
+                        <div class="didactic-box">
+                            <span class="badge-reacao">FORÇA DE REAÇÃO</span>
+                            <div id="didactic-reacao" style="margin-top: 6px; font-weight: 600; color: #075985; font-size: 0.9rem;">-</div>
+                        </div>
+                        <div class="didactic-box">
+                            <span id="didactic-aceleracao-title" style="font-size: 0.85rem; font-weight: bold; color: #475569; text-transform: uppercase;">Por que acelerações e velocidades diferentes?</span>
+                            <div id="didactic-aceleracao" style="margin-top: 6px; font-size: 0.85rem; color: #334155; line-height: 1.5;">-</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+        </section>
+    </div>
+    <div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+        <div id="module-navigation"></div>
+    </div>
+</div>
+
+<script src="../js/components.js?v=4"></script>
+<script src="../js/mathjax-config.js"></script>
+<script src="../js/simuladores/dinamica/4_terceira_lei.js?v=1792086000"></script>
+
+</body>
+</html>
+
+
+
+
+

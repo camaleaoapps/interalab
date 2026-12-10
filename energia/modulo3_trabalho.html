@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 3: Trabalho de uma Força Constante | InteraLab</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    <style>
+        .sim-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            margin: 2.5rem 0 !important;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .trab-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .trab-preset-btn {
+            padding: 8px 16px;
+            background: #0f172a;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .trab-preset-btn:hover {
+            background: #1e293b;
+            color: white;
+            border-color: #475569;
+        }
+        .trab-preset-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+        }
+
+        .sim-duplo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        @media (max-width: 850px) {
+            .sim-duplo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hud-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .hud-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .hud-card span {
+            display: block;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .hud-card strong {
+            font-size: 1.3rem;
+            color: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="modulo-container">
+    <div class="container">
+        <section class="active">
+            <h1 class="main-title">Módulo 3: Trabalho de uma Força Constante</h1>
+            
+            <p style="font-size: 1.1rem; color: #475569; margin-bottom: 2rem;">
+                Neste módulo, estudaremos a transferência de energia através do <strong>Trabalho Mecânico</strong>, analisando como forças transmitem ou retiram energia de um sistema ao longo de um deslocamento.
+            </p>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 1: O CONCEITO DE ENERGIA E TRABALHO      -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 2rem;">
+                1. O Conceito Físico de Trabalho vs. Senso Comum
+            </h2>
+
+            <p>
+                No cotidiano, costumamos usar a palavra "trabalho" para nos referirmos a uma ocupação profissional ou ao esforço muscular que provoca cansaço. Em Física, entretanto, o conceito de <strong>Trabalho</strong> (representado pela letra grega <strong>\(\tau\)</strong> ou pela letra <strong>\(W\)</strong>, do inglês <em>work</em>) possui um significado operacional muito estrito:
+            </p>
+
+            <div class="summary-box" style="border-left-color: #2563eb; background-color: #eff6ff; margin: 1.5rem 0;">
+                <h4 style="color: #1d4ed8; margin-top: 0;">Definição Fundamental:</h4>
+                <p style="margin: 0; color: #1e293b; line-height: 1.7; font-size: 1rem;">
+                    <strong>Realizar trabalho em Física significa transferir energia mecânica de um sistema para outro através da aplicação de uma força ao longo de um deslocamento.</strong>
+                </p>
+            </div>
+
+            <div class="story-box" style="border-left-color: #ef4444; background-color: #fee2e2; margin: 20px 0;">
+                <h4 style="color: #b91c1c; margin-top: 0;">⚠️ O Erro Clássico do Halterofilista ou da Mala Parada</h4>
+                <p style="margin: 0; color: #1e293b; line-height: 1.6;">
+                    Se uma pessoa sustenta uma mala pesada de \(30\text{ kg}\) em repouso no ponto de ônibus durante meia hora, seus músculos se cansam intensamente (há gasto metabólico interno de calorias). Porém, sobre a mala, <strong>o deslocamento é nulo (\(d = 0\))</strong>. Em Física, a força aplicada <strong>não realizou trabalho algum sobre a mala (\(\tau = 0\))</strong>, pois nenhuma energia mecânica foi transferida para o objeto!
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 2: FÓRMULA DO TRABALHO DE FORÇA CONSTANTE -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 3rem;">
+                2. Trabalho de uma Força Constante
+            </h2>
+
+            <p>
+                Considere um corpo que sofre um deslocamento vetorial \(\vec{d}\) enquanto atua sobre ele uma força constante \(\vec{F}\), formando um ângulo \(\theta\) com a direção do deslocamento:
+            </p>
+
+            <div class="summary-box" style="border-left-color: #10b981; background-color: #ecfdf5; margin: 1.5rem 0;">
+                <h3 style="color: #065f46; margin-top: 0; text-align: center;">Fórmula Geral do Trabalho</h3>
+                <div style="font-size: 1.5rem; color: #047857; margin: 12px 0; text-align: center; font-weight: bold;">
+                    \(\tau = F \cdot d \cdot \cos(\theta)\)
+                </div>
+                <ul style="margin-left: 1.5rem; color: #1e293b; line-height: 1.8; font-size: 0.95rem;">
+                    <li><strong>\(\tau\) (ou \(W\)):</strong> Trabalho mecânico realizado pela força, medido em <strong>Joules (\(J\))</strong> no SI;</li>
+                    <li><strong>\(F\):</strong> Intensidade (módulo) da força aplicada, em Newtons (\(N\));</li>
+                    <li><strong>\(d\):</strong> Módulo do deslocamento percorrido pelo corpo, em metros (\(m\));</li>
+                    <li><strong>\(\theta\):</strong> Ângulo formado entre a direção da força \(\vec{F}\) e a direção do vetor deslocamento \(\vec{d}\);</li>
+                    <li><strong>\(\cos(\theta)\):</strong> Cosseno do ângulo, responsável por impor o sinal algébrico ao trabalho.</li>
+                </ul>
+                <p style="margin-bottom: 0; font-size: 0.9rem; color: #065f46;">
+                    <em>Nota Dimensional:</em> \(1\text{ Joule} = 1\text{ Newton} \times 1\text{ metro}\) (\(1\text{ J} = 1\text{ N}\cdot\text{m}\)), nomeado em homenagem ao físico britânico <strong>James Prescott Joule (1818–1889)</strong>.
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 3: OS SINAIS DO TRABALHO                 -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 3rem;">
+                3. Os Sinais do Trabalho: Motor, Nulo e Resistente
+            </h2>
+
+            <p>
+                Como \(F\) e \(d\) são grandezas sempre positivas em módulo, <strong>o sinal do trabalho é determinado unicamente pelo cosseno do ângulo \(\theta\)</strong>:
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin: 20px 0;">
+                <!-- Card 1: Motor -->
+                <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-left: 5px solid #10b981; border-radius: 8px; padding: 16px;">
+                    <h4 style="color: #15803d; margin-top: 0;">🟢 Trabalho Motor (\(\tau > 0\))</h4>
+                    <p style="font-size: 0.9rem; color: #1e293b; margin-bottom: 8px;">
+                        Ocorre quando o ângulo é agudo (\(0^\circ \le \theta < 90^\circ\)), resultando em \(\cos\theta > 0\).
+                    </p>
+                    <p style="font-size: 0.85rem; color: #166534; margin: 0; line-height: 1.5;">
+                        A força atua a favor do movimento, transferindo energia para o corpo. Caso máximo: \(\theta = 0^\circ \implies \cos 0^\circ = 1 \implies \tau = F \cdot d\).
+                    </p>
+                </div>
+
+                <!-- Card 2: Nulo -->
+                <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #64748b; border-radius: 8px; padding: 16px;">
+                    <h4 style="color: #475569; margin-top: 0;">⚪ Trabalho Nulo (\(\tau = 0\))</h4>
+                    <p style="font-size: 0.9rem; color: #1e293b; margin-bottom: 8px;">
+                        Ocorre quando a força é <strong>perpendicular</strong> ao deslocamento (\(\theta = 90^\circ\)), pois \(\cos 90^\circ = 0\).
+                    </p>
+                    <p style="font-size: 0.85rem; color: #334155; margin: 0; line-height: 1.5;">
+                        Forças perpendiculares à velocidade (como a <strong>Força Normal</strong> e a <strong>Força Centrípeta</strong>) nunca realizam trabalho mecânico!
+                    </p>
+                </div>
+
+                <!-- Card 3: Resistente -->
+                <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-left: 5px solid #ef4444; border-radius: 8px; padding: 16px;">
+                    <h4 style="color: #b91c1c; margin-top: 0;">🔴 Trabalho Resistente (\(\tau < 0\))</h4>
+                    <p style="font-size: 0.9rem; color: #1e293b; margin-bottom: 8px;">
+                        Ocorre quando o ângulo é obtuso (\(90^\circ < \theta \le 180^\circ\)), resultando em \(\cos\theta < 0\).
+                    </p>
+                    <p style="font-size: 0.85rem; color: #991b1b; margin: 0; line-height: 1.5;">
+                        A força atua contra o movimento, retirando energia mecânica do corpo. Exemplo: <strong>Força de Atrito</strong> (\(\theta = 180^\circ \implies \tau = -F_{at} \cdot d\)).
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 4: CÁLCULO GRÁFICO DO TRABALHO           -->
+            <!-- ============================================== -->
+            <h2 style="color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 3rem;">
+                4. A Propriedade Gráfica: \(\tau \stackrel{N}{=} \text{Área}\)
+            </h2>
+
+            <p>
+                Uma das ferramentas mais poderosas da Física, destacada no <em>Tópicos de Física</em>, é a determinação do trabalho através do <strong>gráfico da componente tangencial da força (\(F_x = F \cos\theta\)) em função da posição (\(d\))</strong>:
+            </p>
+
+            <div class="summary-box" style="border-left-color: #3b82f6; background-color: #eff6ff; margin: 20px 0;">
+                <h4 style="color: #1d4ed8; margin-top: 0;">Propriedade da Área:</h4>
+                <p style="margin: 0; color: #1e293b; line-height: 1.6;">
+                    Em qualquer gráfico de Força paralela versus Deslocamento, <strong>o valor numérico da área entre a curva e o eixo horizontal é numericamente igual ao trabalho realizado</strong>:
+                </p>
+                <div style="text-align: center; font-size: 1.3rem; color: #1e40af; font-weight: bold; margin: 10px 0;">
+                    \(\tau \stackrel{N}{=} \text{Área}\)
+                </div>
+                <p style="margin: 0; color: #1e293b; line-height: 1.6; font-size: 0.9rem;">
+                    Áreas localizadas <strong>acima</strong> do eixo horizontal representam trabalho motor (\(\tau > 0\)), enquanto áreas localizadas <strong>abaixo</strong> do eixo representam trabalho resistente (\(\tau < 0\)).
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 5: SIMULADOR INTERATIVO DUPLO            -->
+            <!-- ============================================== -->
+            <div class="sim-container" style="background: #1e293b; margin: 2.5rem 0; border: 1px solid #334155; width: 100%; max-width: 100%; box-sizing: border-box;">
+                <h3 style="color: #38bdf8; margin-bottom: 5px;">Simulador: Tração, Ângulo e Gráfico de Trabalho</h3>
+                <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 15px;">
+                    Varie o ângulo \(\theta\) do cabo de tração e a força aplicada. Observe a decomposição vetorial em tempo real no Canvas 1 e a formação dinâmica da área do trabalho no gráfico do Canvas 2!
+                </p>
+
+                <!-- Botões de Casos Práticos / Presets Rápidos -->
+                <div class="trab-tabs">
+                    <button class="trab-preset-btn" data-angulo="0">🏎️ Tração Horizontal (θ = 0° | Motor Máximo)</button>
+                    <button class="trab-preset-btn active" data-angulo="30">🧳 Puxando Mala (θ = 30° | Motor)</button>
+                    <button class="trab-preset-btn" data-angulo="90">🏋️ Sustentação Vertical (θ = 90° | Nulo)</button>
+                    <button class="trab-preset-btn" data-angulo="180">🛑 Força de Freio / Atrito (θ = 180° | Resistente)</button>
+                </div>
+
+                <!-- Grid Duplo com os dois Canvas -->
+                <div class="sim-duplo-grid">
+                    <div>
+                        <div style="font-size: 0.85rem; color: #94a3b8; font-weight: bold; margin-bottom: 6px; text-transform: uppercase;">
+                            🔬 Pista de Tração: Vetores de Força & Ângulo θ
+                        </div>
+                        <canvas id="canvas-trab-sim" style="width: 100%; height: 260px; background: #0f172a; border-radius: 6px; display: block;"></canvas>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: #94a3b8; font-weight: bold; margin-bottom: 6px; text-transform: uppercase;">
+                            📈 Gráfico Fx × d: Área = Trabalho Realizado
+                        </div>
+                        <canvas id="canvas-trab-grafico" style="width: 100%; height: 260px; background: #0f172a; border-radius: 6px; display: block;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Controles Deslizantes e Ações -->
+                <div style="margin-top: 15px; display: flex; justify-content: center; gap: 20px; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="color: #e2e8f0; font-weight: bold; font-size: 0.95rem;">Força (\(F\)):</label>
+                        <input type="range" id="slider-trab-forca" min="10" max="100" value="50" step="5" style="width: 130px; cursor: pointer;">
+                        <span id="val-trab-forca" style="font-weight: bold; color: #38bdf8; font-size: 1.05rem; width: 55px; text-align: left;">50 N</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="color: #e2e8f0; font-weight: bold; font-size: 0.95rem;">Ângulo (\(\theta\)):</label>
+                        <input type="range" id="slider-trab-angulo" min="0" max="180" value="30" step="1" style="width: 130px; cursor: pointer;">
+                        <span id="val-trab-angulo" style="font-weight: bold; color: #facc15; font-size: 1.05rem; width: 45px; text-align: left;">30°</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="color: #e2e8f0; font-weight: bold; font-size: 0.95rem;">Distância (\(d\)):</label>
+                        <input type="range" id="slider-trab-dist" min="2" max="20" value="10" step="1" style="width: 110px; cursor: pointer;">
+                        <span id="val-trab-dist" style="font-weight: bold; color: #a78bfa; font-size: 1.05rem; width: 55px; text-align: left;">10.0 m</span>
+                    </div>
+
+                    <div style="display: flex; gap: 8px;">
+                        <button id="btn-trab-play" class="trab-preset-btn" style="background: #2563eb; color: white; border-color: #3b82f6;">
+                            ▶️ Deslocar Bloco
+                        </button>
+                        <button id="btn-trab-reset" class="trab-preset-btn">
+                            🔄 Reiniciar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HUD com Leituras Numéricas -->
+                <div class="hud-grid" style="margin-top: 15px;">
+                    <div class="hud-card">
+                        <span>Cosseno de θ</span>
+                        <strong id="hud-trab-cos" style="color: #facc15;">0.866</strong>
+                    </div>
+                    <div class="hud-card">
+                        <span>Componente Útil (Fx)</span>
+                        <strong id="hud-trab-fx" style="color: #38bdf8;">+43.3 N</strong>
+                    </div>
+                    <div class="hud-card" style="border-color: #38bdf8;">
+                        <span>Trabalho Realizado (τ)</span>
+                        <strong id="hud-trab-total" style="color: #10b981;">+433.0 J</strong>
+                    </div>
+                    <div class="hud-card">
+                        <span>Classificação Física</span>
+                        <div id="hud-trab-tipo" style="margin-top: 4px; font-size: 0.95rem;">
+                            <span style="color: #10b981; font-weight: bold;">🟢 Trabalho Motor</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnóstico Didático em Tempo Real -->
+                <div id="trab-obs-didatica" style="margin-top: 15px; padding: 12px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 6px; font-size: 0.9rem; color: #cbd5e1; text-align: left;">
+                    💡 <strong>Trabalho Motor:</strong> A força aplicada possui componente a favor do deslocamento, transferindo energia positiva para o bloco.
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SEÇÃO 6: CASO ESPECIAL - FORÇA CENTRÍPETA      -->
+            <!-- ============================================== -->
+            <div class="story-box" style="border-left-color: #3b82f6; background-color: #eff6ff; margin: 2rem 0;">
+                <h3 style="color: #1d4ed8; margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                    🛰️ Por que a Força Centrípeta Nunca Realiza Trabalho?
+                </h3>
+                <p style="color: #1e293b; line-height: 1.7; margin-bottom: 10px; font-size: 0.95rem;">
+                    Uma pergunta clássica de vestibulares e do <em>Tópicos de Física</em>: <em>a força gravitacional que mantém a Lua em órbita circular em torno da Terra realiza trabalho?</em>
+                </p>
+                <p style="color: #1e293b; line-height: 1.7; margin-bottom: 0; font-size: 0.95rem;">
+                    A resposta é <strong>NÃO</strong>! Em qualquer movimento circular, a força centrípeta aponta sempre para o centro da trajetória, enquanto o vetor velocidade (e o deslocamento elementar instantâneo) é tangente à curva. O ângulo entre a força centrípeta e o deslocamento é permanentemente de <strong>\(\theta = 90^\circ\)</strong>. Como \(\cos 90^\circ = 0\), <strong>o trabalho da força centrípeta é sempre estritamente nulo (\(\tau_{cp} = 0\))</strong>, o que explica por que a velocidade escalar de um satélite em órbita circular não se altera!
+                </p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- QUESTIONÁRIO DO MÓDULO 1 AVALIADO POR IA       -->
+            <!-- ============================================== -->
+            <!-- (oculto temporariamente para publicação)
+            <div class="quiz-container" style="margin-top: 3rem;">
+                <h3>Questionário 3 (Trabalho de uma Força Constante)</h3>
+
+                <div class="question">
+                    <p><strong>Questão 1:</strong> Explique a diferença entre a concepção cotidiana de "trabalho" (associada ao esforço e cansaço físico) e o conceito físico de Trabalho Mecânico. Justifique por que uma pessoa que segura um pacote de livros pesado parado nos braços durante 30 minutos não realiza trabalho mecânico sobre o pacote, embora sinta fadiga muscular.</p>
+                    <textarea id="q1_e_m3_ans" rows="3"></textarea>
+                </div>
+
+                <div class="question">
+                    <p><strong>Questão 2:</strong> Um estudante caminha em linha reta ao longo de um corredor plano e horizontal por uma distância de \(12\text{ metros}\). Ele carrega nos braços uma mochila com peso de \(40\text{ N}\), aplicando nela uma força vertical para cima de \(40\text{ N}\) para mantê-la em equilíbrio vertical. Calcule o trabalho realizado pela força vertical do estudante sobre a mochila durante esse trajeto e justifique o resultado usando o ângulo \(\theta\) e a fórmula do trabalho.</p>
+                    <textarea id="q2_e_m3_ans" rows="3"></textarea>
+                </div>
+
+                <div class="question">
+                    <p><strong>Questão 3:</strong> Diferencie Trabalho Motor de Trabalho Resistente do ponto de vista da energia mecânica transmitida ao corpo. Com base nisso, explique por que a Força de Atrito que atua sobre um bloco deslizando em uma superfície horizontal realiza invariavelmente um trabalho resistente.</p>
+                    <textarea id="q3_e_m3_ans" rows="3"></textarea>
+                </div>
+
+                <button class="quiz-btn">Salvar Respostas do Questionário</button>
+                <p id="msg_energia_m3" class="status-msg" style="display: none; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 0.95rem; line-height: 1.5;"></p>
+            </div>
+            -->
+
+        </section>
+    </div>
+
+    <!-- Navegação de Módulos (Anterior / Início / Próximo) -->
+    <div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+        <div id="module-navigation"></div>
+    </div>
+</div>
+
+<script src="../js/components.js?v=8"></script>
+<script src="../js/simuladores/energia/3_trabalho.js?v=1"></script>
+<script type="module" src="../js/avaliador_ia.js"></script>
+<script src="../js/questionarios.js?v=5"></script>
+
+</body>
+</html>

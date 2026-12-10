@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propagação de Calor - InteraLab</title>
+    
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/simuladores.css">
+    
+    <style>
+        /* Estilos restritos APENAS aos simuladores, sem afetar o Body do site */
+        .realistic-theme {
+            background: #111827;
+            padding: 2rem;
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        .canvas-wrapper {
+            background: #000;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #374151;
+            margin: 20px 0;
+            position: relative;
+        }
+        .controls-panel {
+            background: #1f2937;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .thermal-legend {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+        .btn-action {
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-action:active { transform: scale(0.95); filter: brightness(1.2); }
+        
+        /* Divisor visual entre os módulos na página */
+        .modulo-divisor {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #94a3b8, transparent);
+            margin: 60px 0;
+            opacity: 0.3;
+        }
+
+        /* --- ESTILOS DO NOVO SIMULADOR DE IRRADIAÇÃO MULTICORES --- */
+        .container-simulador-escuro {
+            background-color: #0a0f1d;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+        .titulo-simulador {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #f59e0b;
+            margin-top: 0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sub-simulador {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+        .simulation-canvas {
+            background-color: #05070f;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 250px;
+            position: relative;
+            overflow: hidden;
+        }
+        .fonte-emissora {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            position: relative;
+            width: 20%;
+        }
+        .lampada {
+            width: 60px;
+            height: 60px;
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0 rgba(245, 158, 11, 0);
+        }
+        .emitting .lampada {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            box-shadow: 0 0 30px #f59e0b, inset 0 0 15px #f59e0b;
+            animation: pulsarLampada 0.5s infinite alternate ease-in-out;
+        }
+        @keyframes pulsarLampada {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.04); }
+        }
+        .ondas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+        }
+        .emitting .ondas-container {
+            display: block;
+        }
+        .raio {
+            position: absolute;
+            top: 50%;
+            height: 2px;
+            background: linear-gradient(to right, #f59e0b, transparent);
+            opacity: 0;
+            width: 35%;
+        }
+        .emitting .raio.esq {
+            right: 60%;
+            background: linear-gradient(to left, #f59e0b, rgba(239, 68, 68, 0.2));
+            animation: irradiarEsquerda 1.5s infinite linear;
+        }
+        .emitting .raio.esq.r2 { animation-delay: 0.5s; top: 40%; }
+        .emitting .raio.esq.r3 { animation-delay: 1s; top: 60%; }
+        .emitting .raio.dir {
+            left: 60%;
+            background: linear-gradient(to right, #f59e0b, rgba(239, 68, 68, 0.2));
+            animation: irradiarDireita 1.5s infinite linear;
+        }
+        .emitting .raio.dir.r2 { animation-delay: 0.5s; top: 40%; }
+        .emitting .dir.r3 { animation-delay: 1s; top: 60%; }
+        @keyframes irradiarEsquerda {
+            0% { transform: translateX(0) scaleX(0.2); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateX(-120px) scaleX(1.2); opacity: 0; }
+        }
+        @keyframes irradiarDireita {
+            0% { transform: translateX(0) scaleX(0.2); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateX(120px) scaleX(1.2); opacity: 0; }
+        }
+        .paused-anim .raio, .paused-anim .lampada {
+            animation-play-state: paused !important;
+        }
+        .corpo-receptor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 35%;
+            z-index: 6;
+        }
+        .placa-termica {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: background-color 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+        .cor-preto { background-color: #111111; color: #ffffff; }
+        .cor-azul { background-color: #1d4ed8; color: #ffffff; }
+    </style>
+</head>
+<body>
+<div id="navbar-container"></div>
+<div id="sidebar-container"></div>
+
+<div class="container">
+
+    <div id="modulo-conducao">
+        <header>
+            <h1>Propagação de Calor</h1>
+            <p>A energia térmica pode mudar de local, indo, espontaneamente, da região de maior temperatura para a de menor temperatura. Essa mudança pode processar-se de três maneiras distintas, denominadas <strong>condução, convecção e irradiação</strong>.</p>
+            <h2>Condução</h2>
+            <p>Quando colocamos uma das extremidades de uma barra de metal em contato com uma fonte térmica e seguramos a outra extremidade, notamos que a extremidade que está em contato com a mão torna-se rapidamente, cada vez mais quente, apesar de estar distante da fonte de calor. Nesse caso, o calor propaga-se através da barra, fenômeno denominado <strong>condução</strong>.</p>
+        </header>
+        <section class="story-box">
+            <p>Condução é o processo de propagação de calor no qual a energia térmica passa de partícula para partícula de um meio sólido.</p>
+</section>
+        <p>Na condução, as partículas permanecem virando em torno de suas posições de equilíbrio. As partículas não se deslocam, ao contrário do que acontece com a energia.</p>
+        <p>Nesse processo cada material tem uma capacidade diferente de conduzir calor, uma característica específica chamada de coeficiente de condutibilidade térmica.</p>
+        
+        <h2>Coeficiente de Condutibilidade Térmica</h2>
+        <p>O coeficiente de condutibilidade térmica (representado pela letra <strong>k</strong>) é uma propriedade física específica de cada material que quantifica a sua capacidade de transmitir calor por meio do processo de condução térmica. Em termos formais, ele determina a facilidade ou a dificuldade com que a energia térmica (calor) se propaga através de um corpo quando existe uma diferença de temperatura entre suas extremidades.</p>
+    
+        <h3 style="color: #1e293b; margin-top: 30px;">A Lei de Fourier</h3>
+        <p>O estudo da condução térmica baseia-se na <strong>Lei de Fourier</strong> para regimes estacionários (onde as temperaturas não mudam com o tempo). Ela estabelece que o fluxo de calor através de uma barra ou parede homogênea é diretamente proporcional à área da seção transversal e à diferença de temperatura, e inversamente proporcional à espessura do material.</p>
+        
+        <div class="bloco-destaque">
+            <div style="text-align: center; margin-bottom: 10px; font-weight: bold; color: #1e293b;">A equação é expressa da seguinte forma:</div>
+            
+            <div style="display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: bold; font-family: 'Times New Roman', Times, serif; margin: 20px 0; color: #0f172a;">
+                <span>&Phi; =&nbsp;</span>
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                    <span style="border-bottom: 2px solid #0f172a; padding: 0 15px;">k &middot; A &middot; &Delta;T</span>
+                    <span>L</span>
+                </div>
+            </div>
+
+            <p style="margin-bottom: 8px; font-weight: bold; color: #1e293b;">Onde:</p>
+            <ul style="margin-top: 0; padding-left: 20px;">
+                <li style="margin-bottom: 8px;"><strong>&Phi; (Fluxo de calor):</strong> É a quantidade de calor que atravessa o material por unidade de tempo (&Phi; = Q / &Delta;t). É medido em Watts (W) ou calorias por segundo (cal/s).</li>
+                <li style="margin-bottom: 8px;"><strong>k:</strong> É o coeficiente de condutibilidade térmica do material.</li>
+                <li style="margin-bottom: 8px;"><strong>A:</strong> É a área da superfície através da qual o calor está fluindo (em m² ou cm²).</li>
+                <li style="margin-bottom: 8px;"><strong>&Delta;T:</strong> É a diferença de temperatura entre o lado mais quente e o lado mais frio (&Delta;T = T<sub>quente</sub> - T<sub>frio</sub>).</li>
+                <li style="margin-bottom: 0;"><strong>L:</strong> É a espessura do material ou o comprimento da barra (em metros ou centímetros).</li>
+            </ul>
+        </div>  
+                
+        <div style="margin-top: 15px; font-family: Arial, sans-serif; font-size: 14.5px; color: #333333; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+            <span> A partir dessa lei é possível estabelecer a unidade de medida do coeficiente de condutibilidade térmica é:</span>
+            <strong style="font-size: 16px;">k =</strong>
+            <div style="display: inline-flex; flex-direction: column; align-items: center; font-family: monospace; font-size: 13px; color: #000000; line-height: 1.1; vertical-align: middle;">
+                <span style="border-bottom: 1px solid #333333; padding: 0 4px; padding-bottom: 1px;">cal · cm</span>
+                <span style="padding: 0 4px; padding-top: 1px;">s · cm² · °C</span>
+            </div>
+        </div>
+        
+        <div style="margin: 20px 0; padding: 15px; background-color: #ffffff; border: 1px solid #dddddd; border-radius: 6px; max-width: 500px; box-sizing: border-box;">
+            <table style="width: 100%; border-collapse: collapse; background-color: #ffffff; color: #333333; font-family: Arial, sans-serif; font-size: 14px;">
+                <thead>
+                    <tr style="background-color: #f2f2f2; border-bottom: 2px solid #cccccc;">
+                        <th style="padding: 10px; text-align: left; font-weight: bold; color: #000000; vertical-align: middle;">Material</th>
+                        <th style="padding: 10px; text-align: right; font-weight: bold; color: #000000; vertical-align: middle;">
+                            <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                <span>k em</span>
+                                <div style="display: inline-flex; flex-direction: column; align-items: center; font-family: monospace; font-size: 11px; line-height: 1.1; font-weight: bold; color: #000000;">
+                                    <span style="border-bottom: 1px solid #000000; padding: 0 2px; padding-bottom: 1px;">cal · cm</span>
+                                    <span style="padding: 0 2px; padding-top: 1px;">s · cm² · °C</span>
+                                </div>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #f9f9f9; font-weight: bold;">
+                        <td colspan="2" style="padding: 8px 10px; border-bottom: 1px solid #eeeeee; font-size: 12px; color: #555555; text-transform: uppercase;">Gases</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Ar</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">5,7 · 10⁻⁵</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Hidrogénio</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">3,3 · 10⁻⁴</td>
+                    </tr>
+
+                    <tr style="background-color: #f9f9f9; font-weight: bold;">
+                        <td colspan="2" style="padding: 8px 10px; border-bottom: 1px solid #eeeeee; border-top: 1px solid #eeeeee; font-size: 12px; color: #555555; text-transform: uppercase;"> Sólidos</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Lã de vidro</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">1 · 10⁻⁴</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Madeira</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">3 · 10⁻⁴</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Vidro comum</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">2 · 10⁻³</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Gelo</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">4 · 10⁻³</td>
+                    </tr>
+
+                    <tr style="background-color: #f9f9f9; font-weight: bold;">
+                        <td colspan="2" style="padding: 8px 10px; border-bottom: 1px solid #eeeeee; border-top: 1px solid #eeeeee; font-size: 12px; color: #555555; text-transform: uppercase;"> Metais</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Aço</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">1,2 · 10⁻¹</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Alumínio</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">4,9 · 10⁻¹</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eeeeee;">
+                        <td style="padding: 8px 10px;">Cobre</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace;">9,2 · 10⁻¹</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 10px; font-weight: bold;">Prata</td>
+                        <td style="padding: 8px 10px; text-align: right; font-family: monospace; font-weight: bold; color: #16a34a;">1,01</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <p>Pela tabela é possível observar que a prata possui o maior coeficiente de condutilibilidade térmica entre os metais listados. Os metais em geral são considerados bons condutores térmicos devido à sua estrutura cristalina e à mobilidade dos elétrons livres. Já os demais sólidos da tabela apresentam valores menores de condutibilidade térmica, portanto, são menos eficientes na condução de calor, por este motivo, são chamados de isolantes térmicos.</p>
+
+        <div class="realistic-theme">
+            <div class="display-header">
+                <h2 style="color: #60a5fa; margin-bottom: 5px;">Condução</h2>
+                <p style="font-size: 0.9rem; color: #9ca3af;">Simulação baseada na Lei de Fourier e Capacidade Térmica.</p>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="canvasConducao" width="600" height="250"></canvas>
+                
+                <div id="thermometer" style="position: absolute; right: 20px; top: 90px; background: rgba(0,0,0,0.8); border: 2px solid #60a5fa; border-radius: 8px; padding: 10px; text-align: center; font-family: monospace;">
+                    <div style="font-size: 0.7rem; color: #9ca3af; margin-bottom: 5px;">TEMP. DO CABO</div>
+                    <div id="tempContainer" style="font-size: 1.5rem; color: #60a5fa; font-weight: bold;">
+                        <span id="tempFinal">25.0</span>°C
+                    </div>
+                </div>
+
+                <div class="thermal-legend">
+                    <span style="color:#60a5fa;">25°C (Ambiente)</span>
+                    <div style="flex-grow: 1; height: 10px; margin: 0 15px; background: linear-gradient(to right, #2563eb, #7c3aed, #ef4444, #eab308, #ffffff); border-radius: 5px;"></div>
+                    <span style="color:#ffffff;">400°C+ (Chama)</span>
+                </div>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label style="display:block; margin-bottom: 5px; color: #e5e7eb;">Material da Colher:</label>
+                    <select id="materialSelect" style="padding: 10px; border-radius: 5px; background: #374151; color: white; border: 1px solid #4b5563;">
+                        <option value="aluminio">Alumínio</option>
+                        <option value="ferro">Aço/Ferro</option>
+                        <option value="madeira">Madeira</option>
+                    </select>
+                </div>
+
+                <button id="btnAquecer" class="btn-action" style="background: #ef4444;">🔥 AQUECER PONTA</button>
+                <button onclick="resetSim()" class="btn-action" style="background: #64748b;">❄️ ESFRIAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modulo-divisor"></div>
+
+    <div id="modulo-conveccao">
+        <header>
+            <h1>Propagação de Calor: Convecção</h1>
+            <p> É comum, quando estamos num ambiente fechado, sentirmos, após algum tempo, que ele está muito "abafado". Parece que o ar fica "parado".</p>
+            <p>Tal fato acontece porque as camadas de ar mais próximas das pessoas que estão no ambiente são aquecidas por elas e se expandem, aumentado seu volume, com consequência de diminuição de sua densidade. Esse a (quente) menos denso sobe, produzindo a descida do ar (frio) de maior densidade, que se encontra mais acima. Como esse fenômenos é cíclico, ao se repetir constantemente produz no ar as <strong>correntes de convecção</strong> Após algun tempo, todo o ar da sala encontra-se aquecido de maneira praticamente uniforme, não ocorrendo mais a convecção. Vem daí a sensação de ambiente "abafado".</p>
+
+        </header>
+
+        <section class="story-box">
+            <p><strong>convecção</strong> é o processo de propagação de calor no qual a energia térmica muda de local, acompanhado o deslocamento do próprio material aquecido.</p>
+</section>
+<P> Observe que a energia térmica muda de local acompanhando as partículas do fluído, ao contrário da condução, em que apenas a energia térmica se desloca e as partículas permanecem em suas posições. É importante observar que a convecção só ocorre nos fluidos (gases, vapores e líquidos), não acontecendo nos sólidos e no vácuo.</P>
+        <div class="realistic-theme">
+            <div class="display-header">
+                <h2 style="color: #60a5fa; margin-bottom: 5px;">🔬 Laboratório de Convecção: O Catavento</h2>
+                <p style="font-size: 0.9rem; color: #9ca3af;">Simulação de correntes ascendentes e conversão de energia térmica.</p>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="canvasConveccao" width="600" height="400"></canvas>
+                
+                <div id="speedVisor" style="position: absolute; right: 20px; top: 20px; background: rgba(0,0,0,0.8); border: 2px solid #60a5fa; border-radius: 8px; padding: 10px; text-align: center; font-family: monospace;">
+                    <div style="font-size: 0.7rem; color: #9ca3af; margin-bottom: 5px;">ROTAÇÃO</div>
+                    <div id="rotationVal" style="font-size: 1.2rem; color: #60a5fa; font-weight: bold;">0.0 RPM</div>
+                </div>
+
+                <div class="thermal-legend">
+                    <span style="color:#60a5fa;">Ar Frio (Desce)</span>
+                    <div style="flex-grow: 1; height: 10px; margin: 0 15px; background: linear-gradient(to right, #2563eb, #7c3aed, #ef4444, #eab308, #ffffff); border-radius: 5px;"></div>
+                    <span style="color:#ffffff;">Ar Quente (Sobe)</span>
+                </div>
+            </div>
+
+            <div class="controls-panel">
+                <button id="btnVela" class="btn-action" style="background: #ef4444;">🔥 ACENDER VELA</button>
+                <button id="btnReset" class="btn-action" style="background: #64748b;">🔄 RESET</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modulo-divisor"></div>
+    
+    <div id="modulo-irradiacao">
+        <header>
+            <h1>Propagação de Calor: Irradiação Térmica</h1>
+            <p>Ao tomar um banho de sol, ficamos expostos às radiações solares. A maior parte da energia que recebemos vel do Sol até a Terra através de ondas eletromagnéticas, que, ao atingirem nosso corpo, são absorvidas e transformadas, em grande parte, em energia térmica. Esse processo de propagação da energia através de ondas eletromagnéticas é chamado de irradiação.</p>
+        </header>
+
+        <section class="story-box">
+            <p><strong>Irradiação</strong> é o processo de propagação de energia na forma de ondas eletromagnéticas. Ao serem absorvidas, essas ondas se transformam em energia térmica.</p>
+</section>
+<p>Um corpo emite energia radiante ao resfriar. Assim, associamos a energia existente nas ondas eletromagnéticas emitidas com a energia térmica que saiu do corpo.</p>
+<p>Apesar de todas as ondas eletromagnéticas transportarem energia, apenas as correspondentes à faixa do infravermelho são  chamadas de ondas de calor. Isso porque o infravermelho transforma-se mais facilmente em energia térmica ao ser absorvido. Em um banho de luz solar, recebemos, dentre outas radiações, a ultravioleta e a infravermelha, sendo que a ultravioleta é responsável pelo bronzeamento e a infravermelha pelo aquecimento e, até, queimaduras na pele.</p>
+<p>O processo de irradiação é o único processo de propagação de calor que ocorre no vácuo.</p>
+        <div class="realistic-theme">
+            <div class="display-header">
+                <h2 style="color: #60a5fa; margin-bottom: 5px;">🔬 Experimento: O Calor nas Latas</h2>
+                <p style="font-size: 0.9rem; color: #9ca3af;">Monitore os termômetros dentro de cada lata de refrigerante ao ligar a lâmpada de calor.</p>
+            </div>
+
+            <div class="canvas-wrapper" style="position: relative; background: #0b0f19; border-radius: 10px; overflow: hidden;">
+                <canvas id="canvasIrradiacao" width="600" height="400" style="display: block; margin: 0 auto"></canvas>
+                
+                <div style="position: absolute; left: 20px; top: 20px; background: rgba(11, 15, 25, 0.85); border: 2px solid #ef4444; border-radius: 8px; padding: 10px; text-align: center; font-family: monospace; min-width: 110px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+                    <div style="font-size: 0.7rem; color: #9ca3af; margin-bottom: 3px; font-weight: bold;">LATA PRETA</div>
+                    <div style="font-size: 1.4rem; color: #ef4444; font-weight: bold;"><span id="tempPreto">25.0</span>°C</div>
+                </div>
+
+                <div style="position: absolute; right: 20px; top: 20px; background: rgba(11, 15, 25, 0.85); border: 2px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; font-family: monospace; min-width: 110px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+                    <div style="font-size: 0.7rem; color: #9ca3af; margin-bottom: 3px; font-weight: bold;">LATA PRATA</div>
+                    <div style="font-size: 1.4rem; color: #cbd5e1; font-weight: bold;"><span id="tempPrata">25.0</span>°C</div>
+                </div>
+            </div>
+
+            <div class="controls-panel">
+                <button id="btnLigarIrradiacao" class="btn-action" style="background: #ef4444; min-width: 180px;">💡 LIGAR LÂMPADA</button>
+                <button id="btnResetIrradiacao" class="btn-action" style="background: #64748b;">🔄 RESET</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="container nav-container-wrapper" style="margin-top: 0; padding-top: 0;">
+    <div id="module-navigation"></div>
+</div>
+<script src="../js/simuladores/3_conducao.js"></script>
+<script src="../js/simuladores/3_conveccao.js"></script>
+<script src="../js/simuladores/3_irradiacao.js"></script>
+<script src="../js/questionarios.js"></script>
+<script type="module" src="../js/cadeado.js"></script>
+
+<script src="../js/components.js?v=2"></script>
+<script src="../js/main.js"></script>
+</body>
+
+</html>

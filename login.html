@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - InteraLab</title>
+    
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-container {
+            background-color: #1e293b;
+            padding: 35px 30px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        .login-container h1 {
+            color: #38bdf8;
+            margin: 0 0 5px 0;
+            font-size: 1.9rem;
+        }
+
+        /* Seletor de Perfil */
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0 25px 0;
+            background: #0f172a;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+        .role-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .role-btn.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background-color: #0f172a;
+            color: white;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-group input:focus {
+            border-color: #38bdf8;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+        .btn-login {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-login:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-register {
+            background-color: transparent;
+            color: #94a3b8;
+            border: 1px solid #475569;
+            margin-top: 12px;
+        }
+        .btn-register:hover {
+            background-color: #334155;
+            color: white;
+        }
+        #mensagemErro {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            min-height: 20px;
+            line-height: 1.4;
+        }
+        .info-pill {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h1>🔬 InteraLab</h1>
+    <p style="color: #94a3b8; margin: 0 0 10px 0; font-size: 0.9rem;">Plataforma Educacional Interativa de Física</p>
+    <div class="info-pill" id="perfilIndicator">🎓 Ambiente do Estudante</div>
+
+    <!-- Seletor de Perfil Aluno x Professor -->
+    <div class="role-selector">
+        <button type="button" class="role-btn active" id="btnRoleAluno" data-role="aluno">
+            🎓 Estudante
+        </button>
+        <button type="button" class="role-btn" id="btnRoleProfessor" data-role="professor">
+            👨‍🏫 Professor
+        </button>
+    </div>
+
+    <div class="input-group" id="groupNome">
+        <label for="nome">Nome Completo</label>
+        <input type="text" id="nome" placeholder="Seu nome completo">
+    </div>
+
+    <!-- Campo dinâmico dependendo do perfil -->
+    <div class="input-group" id="groupTurma">
+        <label for="turma" id="labelTurma">Código da Turma</label>
+        <input type="text" id="turma" placeholder="Ex: TURMA-A ou deixe em branco">
+    </div>
+
+    <div class="input-group">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="seu.email@escola.com">
+    </div>
+    
+    <div class="input-group">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="••••••••">
+    </div>
+
+    <button id="btnEntrar" class="btn btn-login">Entrar</button>
+    <button id="btnCriarConta" class="btn btn-register">Criar Nova Conta</button>
+    
+    <div id="mensagemErro"></div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAlKQgvjxepccS7P52eP4rKBKJEOMPxOBs",
+        authDomain: "interalab-d94b6.firebaseapp.com",
+        projectId: "interalab-d94b6",
+        storageBucket: "interalab-d94b6.firebasestorage.app",
+        messagingSenderId: "902671494507",
+        appId: "1:902671494507:web:332dc042ee29432f24302e",
+        measurementId: "G-04XGT2XFLY"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let perfilSelecionado = 'aluno'; // 'aluno' ou 'professor'
+
+    const btnRoleAluno = document.getElementById('btnRoleAluno');
+    const btnRoleProfessor = document.getElementById('btnRoleProfessor');
+    const labelTurma = document.getElementById('labelTurma');
+    const turmaInput = document.getElementById('turma');
+    const perfilIndicator = document.getElementById('perfilIndicator');
+
+    const nomeInput = document.getElementById('nome');
+    const emailInput = document.getElementById('email');
+    const senhaInput = document.getElementById('senha');
+    const btnEntrar = document.getElementById('btnEntrar');
+    const btnCriarConta = document.getElementById('btnCriarConta');
+    const mensagemErro = document.getElementById('mensagemErro');
+
+    // Alternar Perfil
+    btnRoleAluno.addEventListener('click', () => {
+        perfilSelecionado = 'aluno';
+        btnRoleAluno.classList.add('active');
+        btnRoleProfessor.classList.remove('active');
+        labelTurma.innerText = "Código da Turma";
+        turmaInput.placeholder = "Ex: TURMA-A ou deixe em branco";
+        perfilIndicator.innerText = "🎓 Ambiente do Estudante";
+    });
+
+    btnRoleProfessor.addEventListener('click', () => {
+        perfilSelecionado = 'professor';
+        btnRoleProfessor.classList.add('active');
+        btnRoleAluno.classList.remove('active');
+        labelTurma.innerText = "Escola / Instituição de Ensino";
+        turmaInput.placeholder = "Ex: Colégio Estadual Alpha";
+        perfilIndicator.innerText = "👨‍🏫 Painel do Professor & Correção com IA";
+    });
+
+    // ==========================================
+    // 1. CRIAR CONTA COM PERFIL
+    // ==========================================
+    btnCriarConta.addEventListener('click', async () => {
+        const nome = nomeInput.value.trim();
+        const email = emailInput.value.trim();
+        const senha = senhaInput.value;
+        const extraInfo = turmaInput.value.trim() || (perfilSelecionado === 'aluno' ? 'TURMA-A' : 'Escola Geral');
+
+        if (!nome || !email || !senha) {
+            mensagemErro.style.color = "#ef4444";
+            mensagemErro.innerText = "Preencha todos os campos obrigatórios (Nome, E-mail e Senha).";
+            return;
+        }
+
+        mensagemErro.style.color = "#38bdf8";
+        mensagemErro.innerText = "Criando sua conta no InteraLab...";
+
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+            const user = userCredential.user;
+
+            // Atualizar nome de exibição no Firebase Auth
+            await updateProfile(user, { displayName: nome });
+
+            // Gravar cadastro detalhado no Firestore
+            const userData = {
+                nome: nome,
+                email: email,
+                tipo: perfilSelecionado, // 'aluno' ou 'professor'
+                pago: true, // Liberado para uso da escola
+                dataCriacao: new Date().toISOString()
+            };
+
+            if (perfilSelecionado === 'aluno') {
+                userData.turmaId = extraInfo.toUpperCase();
+            } else {
+                userData.escola = extraInfo;
+            }
+
+            await setDoc(doc(db, "usuarios", user.uid), userData);
+
+            // Redirecionamento inteligente por perfil
+            if (perfilSelecionado === 'professor') {
+                alert(`Bem-vindo, Professor(a) ${nome}! Acessando o seu Painel de Gestão e Correção com IA.`);
+                window.location.href = "painel_professor.html";
+            } else {
+                alert(`Bem-vindo, ${nome}! Acessando os módulos interativos do InteraLab.`);
+                window.location.href = "index.html";
+            }
+
+        } catch (error) {
+            console.error("Erro ao registrar:", error);
+            mensagemErro.style.color = "#ef4444";
+            if (error.code === 'auth/email-already-in-use') {
+                mensagemErro.innerText = "Este e-mail já está cadastrado. Tente entrar.";
+            } else if (error.code === 'auth/weak-password') {
+                mensagemErro.innerText = "A senha deve conter no mínimo 6 caracteres.";
+            } else {
+                mensagemErro.innerText = "Erro: " + error.message;
+            }
+        }
+    });
+
+    // ==========================================
+    // 2. ENTRAR NA CONTA (Login Inteligente)
+    // ==========================================
+    btnEntrar.addEventListener('click', async () => {
+        const email = emailInput.value.trim();
+        const senha = senhaInput.value;
+
+        if (!email || !senha) {
+            mensagemErro.style.color = "#ef4444";
+            mensagemErro.innerText = "Preencha o e-mail e a senha.";
+            return;
+        }
+
+        mensagemErro.style.color = "#38bdf8";
+        mensagemErro.innerText = "Autenticando...";
+
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, senha);
+            const user = userCredential.user;
+
+            // Buscar dados do usuário no Firestore para saber se é Professor ou Aluno
+            const userDocSnap = await getDoc(doc(db, "usuarios", user.uid));
+            
+            if (userDocSnap.exists()) {
+                const userData = userDocSnap.data();
+                if (userData.tipo === 'professor') {
+                    window.location.href = "painel_professor.html";
+                    return;
+                }
+            }
+
+            // Padrão: Aluno vai para a página inicial dos módulos
+            window.location.href = "index.html";
+
+        } catch (error) {
+            console.error("Erro ao entrar:", error);
+            mensagemErro.style.color = "#ef4444";
+            mensagemErro.innerText = "E-mail ou senha incorretos.";
+        }
+    });
+</script>
+
+</body>
+</html>
